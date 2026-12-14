@@ -1,0 +1,3 @@
+#!/bin/sh
+rm -f src/Makevars src/*.o src/*.so src/*.dll inst/z5-config.dcf
+rm -rf conftest.cpp conftest conftest.dSYM

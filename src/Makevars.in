@@ -1,0 +1,4 @@
+# src/Makevars is generated from this file by ./configure
+CXX_STD = CXX20
+PKG_CPPFLAGS = -I../inst/include @Z5_CPPFLAGS@
+PKG_LIBS = @Z5_LIBS@

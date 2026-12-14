@@ -1,0 +1,2 @@
+z5 3.0.2, commit 4bb70e9
+copied from /Users/amanuky/Artur-man Dropbox/Artür Manukyan/Research/MDC/Projects/SpatialData/test/RcppZ5/z5/include/z5

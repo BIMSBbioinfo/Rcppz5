@@ -1,0 +1,92 @@
+#!/bin/sh
+# Find the compression libraries for z5 and write src/Makevars and
+# inst/z5-config.dcf (the flags Rcppz5::CxxFlags() and LdFlags() report).
+#
+# zlib is required. blosc, zstd, lz4, bzip2 and xz are compiled in when
+# found, through pkg-config or the compiler's default paths. To choose
+# them, set RCPPZ5_CODECS, e.g. RCPPZ5_CODECS="blosc zstd" or
+# RCPPZ5_CODECS=none.
+
+: ${R_HOME=`R RHOME`}
+if test -z "${R_HOME}"; then
+  echo "configure: could not determine R_HOME" >&2
+  exit 1
+fi
+CXX=`"${R_HOME}/bin/R" CMD config CXX20`
+CXXFLAGS=`"${R_HOME}/bin/R" CMD config CXX20FLAGS`
+CPPFLAGS=`"${R_HOME}/bin/R" CMD config CPPFLAGS`
+LDFLAGS=`"${R_HOME}/bin/R" CMD config LDFLAGS`
+if test -z "${CXX}"; then
+  echo "configure: Rcppz5 needs a C++20 compiler, and R CMD config CXX20 is empty" >&2
+  exit 1
+fi
+
+PKG_CONFIG=`command -v pkg-config 2>/dev/null`
+for candidate in /opt/homebrew/bin/pkg-config /usr/local/bin/pkg-config; do
+  if test -z "${PKG_CONFIG}" && test -x "${candidate}"; then
+    PKG_CONFIG=${candidate}
+  fi
+done
+
+Z5_CPPFLAGS=""
+Z5_LIBS=""
+Z5_CODECS=""
+
+# try_codec NAME DEFINE PKG_CONFIG_NAME HEADER LIBRARY VERSION_FUNCTION
+# Adds the codec if a program calling VERSION_FUNCTION compiles and links.
+try_codec () {
+  if test -n "${PKG_CONFIG}" && "${PKG_CONFIG}" --exists "$3" 2>/dev/null; then
+    cflags=`"${PKG_CONFIG}" --cflags "$3"`
+    libs=`"${PKG_CONFIG}" --libs "$3"`
+  else
+    cflags=""
+    libs="-l$5"
+  fi
+  printf '#include <%s>\nint main() { return %s() == 0; }\n' "$4" "$6" > conftest.cpp
+  if ${CXX} ${CPPFLAGS} ${cflags} ${CXXFLAGS} conftest.cpp -o conftest ${LDFLAGS} ${libs} >/dev/null 2>&1; then
+    found=yes
+    Z5_CPPFLAGS="${Z5_CPPFLAGS} $2 ${cflags}"
+    Z5_LIBS="${Z5_LIBS} ${libs}"
+    Z5_CODECS="${Z5_CODECS} $1"
+    echo "configure: using $1 (${libs})"
+  else
+    found=no
+    echo "configure: $1 not found"
+  fi
+  rm -rf conftest.cpp conftest conftest.dSYM
+  test "${found}" = yes
+}
+
+if ! try_codec zlib -DWITH_ZLIB zlib zlib.h z zlibVersion; then
+  echo "configure: Rcppz5 needs zlib" >&2
+  exit 1
+fi
+
+for codec in ${RCPPZ5_CODECS-blosc zstd lz4 bzip2 xz}; do
+  case "${codec}" in
+    blosc) try_codec blosc -DWITH_BLOSC blosc blosc.h blosc blosc_get_version_string ;;
+    zstd)  try_codec zstd -DWITH_ZSTD libzstd zstd.h zstd ZSTD_versionNumber ;;
+    lz4)   try_codec lz4 -DWITH_LZ4 liblz4 lz4.h lz4 LZ4_versionNumber ;;
+    bzip2) try_codec bzip2 -DWITH_BZIP2 bzip2 bzlib.h bz2 BZ2_bzlibVersion ;;
+    xz)    try_codec xz -DWITH_XZ liblzma lzma.h lzma lzma_version_number ;;
+    none|zlib) ;;
+    *) echo "configure: unknown codec '${codec}' in RCPPZ5_CODECS" >&2 ;;
+  esac
+done
+
+# collapse the whitespace
+Z5_CPPFLAGS=`echo ${Z5_CPPFLAGS}`
+Z5_LIBS=`echo ${Z5_LIBS}`
+Z5_CODECS=`echo ${Z5_CODECS}`
+
+sed -e "s|@Z5_CPPFLAGS@|${Z5_CPPFLAGS}|" -e "s|@Z5_LIBS@|${Z5_LIBS}|" \
+  src/Makevars.in > src/Makevars
+
+mkdir -p inst
+cat > inst/z5-config.dcf <<DCF
+Codecs: ${Z5_CODECS}
+CPPFLAGS: ${Z5_CPPFLAGS}
+LIBS: ${Z5_LIBS}
+DCF
+
+echo "configure: codecs: ${Z5_CODECS}"

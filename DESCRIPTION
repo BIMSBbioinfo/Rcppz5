@@ -1,0 +1,31 @@
+Package: Rcppz5
+Type: Package
+Title: Read Zarr and N5 Arrays with the 'z5' C++ Library
+Version: 0.1.0
+Authors@R: c(
+    person("Artür", "Manukyan", email = "artuer.manukyan@mdc-berlin.de",
+           role = c("aut", "cre")),
+    person("Constantin", "Pape", role = c("ctb", "cph"),
+           comment = "author of the bundled 'z5' library"),
+    person("Niels", "Lohmann", role = "cph",
+           comment = "author of the bundled 'nlohmann/json' library")
+    )
+Description: Reads zarr (v2 and v3) and n5 arrays and attributes from the
+    local file system with the header-only 'z5' C++ library. Other packages
+    can call the readers from C++ through the generated 'Rcppz5.h' header,
+    or use the bundled 'z5' and 'nlohmann/json' headers directly through
+    'LinkingTo'.
+License: MIT + file LICENSE
+Encoding: UTF-8
+SystemRequirements: C++20, zlib; optionally c-blosc, zstd, lz4, bzip2 and
+    xz (liblzma) for those codecs
+Imports:
+    methods,
+    Rcpp
+LinkingTo:
+    Rcpp
+Suggests:
+    testthat (>= 3.0.0)
+Config/testthat/edition: 3
+Roxygen: list(markdown = TRUE)
+Config/roxygen2/version: 8.1.2
