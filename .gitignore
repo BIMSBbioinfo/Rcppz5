@@ -7,3 +7,4 @@ src/Makevars
 inst/z5-config.dcf
 .DS_Store
 
+docs
