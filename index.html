@@ -171,6 +171,11 @@ PKG_LIBS = $(shell "$(R_HOME)/bin/Rscript" -e "Rcppz5::LdFlags()")</code></pre>
 <td>Codec detection; writes <code>src/Makevars</code> and <code>inst/z5-config.dcf</code>
 </td>
 </tr>
+<tr>
+<td><code>src/Makevars.win</code></td>
+<td>The same on Windows, where R does not run <code>configure</code>: finds the codecs with <code>pkg-config</code> (Rtools) when make runs, and writes <code>inst/z5-config.dcf</code>
+</td>
+</tr>
 </tbody>
 </table>
 </div>
