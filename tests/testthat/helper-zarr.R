@@ -53,3 +53,53 @@ write_zarr_v3 <- function(dir, x, chunks, attributes = "{}", dimension_names = N
     writeBin(chunk_bytes(x, id * chunks, chunks, 0, 8), path)
   })
 }
+
+# A 1D zarr v2 array of any dtype from the raw little-endian bytes of all `n`
+# elements; chunks are padded with zero bytes, like zarr pads edge chunks.
+write_vector_v2 <- function(dir, bytes, n, chunks, dtype, zlib = FALSE) {
+  size <- as.integer(sub("^.[a-z]", "", dtype))
+  stopifnot(length(bytes) == n * size)
+  dir.create(dir, recursive = TRUE)
+  writeLines(sprintf(
+    '{"zarr_format": 2, "shape": [%d], "chunks": [%d], "dtype": "%s", "compressor": %s, "fill_value": 0, "order": "C", "filters": null}',
+    n, chunks, dtype, if (zlib) '{"id": "zlib", "level": 1}' else "null"
+  ), file.path(dir, ".zarray"))
+  for (k in seq_len(ceiling(n / chunks)) - 1) {
+    from <- k * chunks * size + 1
+    chunk <- bytes[from:min(from + chunks * size - 1, length(bytes))]
+    chunk <- c(chunk, raw(chunks * size - length(chunk)))
+    if (zlib) chunk <- memCompress(chunk, "gzip")
+    writeBin(chunk, file.path(dir, as.character(k)))
+  }
+}
+
+# bytes of the 64-bit integers `x` (whole numbers below 2^53)
+int64_bytes <- function(x) {
+  lo <- x %% 2^32
+  hi <- (x - lo) / 2^32
+  as_i32 <- function(v) as.integer(ifelse(v >= 2^31, v - 2^32, v))
+  writeBin(as.vector(rbind(as_i32(lo), as_i32(hi))), raw(), size = 4)
+}
+u32_bytes <- function(x) writeBin(as.integer(ifelse(x >= 2^31, x - 2^32, x)), raw(), size = 4)
+
+# the type numbers of <Rcppz5/c_api.h> and decoders for the raw output
+z5_type <- c(int32 = 3L, int64 = 4L, uint32 = 7L, uint64 = 8L, float32 = 9L, float64 = 10L)
+decode_raw <- function(bytes, type) {
+  switch(type,
+    int32 = readBin(bytes, "integer", length(bytes) %/% 4, size = 4),
+    uint32 = {
+      v <- as.numeric(readBin(bytes, "integer", length(bytes) %/% 4, size = 4))
+      v + 2^32 * (v < 0)
+    },
+    int64 = , uint64 = {
+      w <- readBin(bytes, "integer", length(bytes) %/% 4, size = 4)
+      lo <- as.numeric(w[c(TRUE, FALSE)])
+      hi <- as.numeric(w[c(FALSE, TRUE)])
+      lo + 2^32 * (lo < 0) + hi * 2^32
+    },
+    float32 = readBin(bytes, "numeric", length(bytes) %/% 4, size = 4),
+    float64 = readBin(bytes, "numeric", length(bytes) %/% 8, size = 8))
+}
+read_as <- function(path, key, offset, count, type, piece = 0, reverse = FALSE) {
+  decode_raw(Rcppz5:::.z5_read_raw(path, key, offset, count, z5_type[[type]], piece, reverse), type)
+}

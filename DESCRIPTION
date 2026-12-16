@@ -12,9 +12,10 @@ Authors@R: c(
     )
 Description: Reads zarr (v2 and v3) and n5 arrays and attributes from the
     local file system with the header-only 'z5' C++ library. Other packages
-    can call the readers from C++ through the generated 'Rcppz5.h' header,
-    or use the bundled 'z5' and 'nlohmann/json' headers directly through
-    'LinkingTo'.
+    can read arrays into their own buffers from C++ through the plain-C
+    interface in 'Rcppz5/c_api.h', call the readers through the generated
+    'Rcppz5.h' header, or use the bundled 'z5' and 'nlohmann/json' headers
+    directly through 'LinkingTo'.
 License: MIT + file LICENSE
 Encoding: UTF-8
 SystemRequirements: C++20, zlib; optionally c-blosc, zstd, lz4, bzip2 and

@@ -13,6 +13,35 @@ Rcpp::Rostream<true>&  Rcpp::Rcout = Rcpp::Rcpp_cout_get();
 Rcpp::Rostream<false>& Rcpp::Rcerr = Rcpp::Rcpp_cerr_get();
 #endif
 
+// z5_api_info
+Rcpp::List z5_api_info(std::string path, std::string key);
+RcppExport SEXP _Rcppz5_z5_api_info(SEXP pathSEXP, SEXP keySEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< std::string >::type path(pathSEXP);
+    Rcpp::traits::input_parameter< std::string >::type key(keySEXP);
+    rcpp_result_gen = Rcpp::wrap(z5_api_info(path, key));
+    return rcpp_result_gen;
+END_RCPP
+}
+// z5_read_raw
+Rcpp::RawVector z5_read_raw(std::string path, std::string key, Rcpp::NumericVector offset, Rcpp::NumericVector count, int out_type, double piece, bool reverse);
+RcppExport SEXP _Rcppz5_z5_read_raw(SEXP pathSEXP, SEXP keySEXP, SEXP offsetSEXP, SEXP countSEXP, SEXP out_typeSEXP, SEXP pieceSEXP, SEXP reverseSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< std::string >::type path(pathSEXP);
+    Rcpp::traits::input_parameter< std::string >::type key(keySEXP);
+    Rcpp::traits::input_parameter< Rcpp::NumericVector >::type offset(offsetSEXP);
+    Rcpp::traits::input_parameter< Rcpp::NumericVector >::type count(countSEXP);
+    Rcpp::traits::input_parameter< int >::type out_type(out_typeSEXP);
+    Rcpp::traits::input_parameter< double >::type piece(pieceSEXP);
+    Rcpp::traits::input_parameter< bool >::type reverse(reverseSEXP);
+    rcpp_result_gen = Rcpp::wrap(z5_read_raw(path, key, offset, count, out_type, piece, reverse));
+    return rcpp_result_gen;
+END_RCPP
+}
 // z5_info
 Rcpp::List z5_info(std::string path, std::string key);
 static SEXP _Rcppz5_z5_info_try(SEXP pathSEXP, SEXP keySEXP) {
@@ -179,6 +208,8 @@ RcppExport SEXP _Rcppz5_RcppExport_registerCCallable() {
 }
 
 static const R_CallMethodDef CallEntries[] = {
+    {"_Rcppz5_z5_api_info", (DL_FUNC) &_Rcppz5_z5_api_info, 2},
+    {"_Rcppz5_z5_read_raw", (DL_FUNC) &_Rcppz5_z5_read_raw, 7},
     {"_Rcppz5_z5_info", (DL_FUNC) &_Rcppz5_z5_info, 2},
     {"_Rcppz5_z5_read", (DL_FUNC) &_Rcppz5_z5_read, 5},
     {"_Rcppz5_z5_attributes", (DL_FUNC) &_Rcppz5_z5_attributes, 3},
@@ -187,7 +218,9 @@ static const R_CallMethodDef CallEntries[] = {
     {NULL, NULL, 0}
 };
 
+void Rcppz5_register_c_api(DllInfo * dll);
 RcppExport void R_init_Rcppz5(DllInfo *dll) {
     R_registerRoutines(dll, NULL, CallEntries, NULL, NULL);
     R_useDynamicSymbols(dll, FALSE);
+    Rcppz5_register_c_api(dll);
 }
