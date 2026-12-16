@@ -1,0 +1,55 @@
+# Windows build of Rcppz5 (R on Windows reads this file, not src/Makevars, and
+# does not run ./configure).
+#
+# zlib is always used. blosc, zstd, lz4, bzip2 and xz (liblzma) are compiled
+# in when pkg-config finds them (Rtools has pkg-config; the libraries are
+# static there, hence --static, which also brings in their private
+# dependencies and defines such as LZMA_API_STATIC). To choose the codecs, set
+# RCPPZ5_CODECS before installing, e.g. RCPPZ5_CODECS="zstd lz4" or
+# RCPPZ5_CODECS=none (zlib only), as for ./configure on other systems.
+#
+# The flags that were used are also written to inst/z5-config.dcf, which
+# Rcppz5::CxxFlags() and Rcppz5::LdFlags() report.
+
+CXX_STD = CXX20
+
+ifeq ($(origin RCPPZ5_CODECS),undefined)
+Z5_REQUEST = blosc zstd lz4 bzip2 xz
+else
+Z5_REQUEST = $(RCPPZ5_CODECS)
+endif
+
+PKG_CONFIG ?= pkg-config
+
+# codec -> pkg-config package, and the WITH_ define z5 looks for
+Z5_PC_blosc = blosc
+Z5_PC_zstd = libzstd
+Z5_PC_lz4 = liblz4
+Z5_PC_bzip2 = bzip2
+Z5_PC_xz = liblzma
+Z5_DEF_blosc = BLOSC
+Z5_DEF_zstd = ZSTD
+Z5_DEF_lz4 = LZ4
+Z5_DEF_bzip2 = BZIP2
+Z5_DEF_xz = XZ
+
+# the requested codecs that pkg-config knows (words that are not codecs, such
+# as "none" or "zlib", have no Z5_PC_ entry and are skipped)
+z5_has = $(if $(Z5_PC_$(1)),$(if $(shell $(PKG_CONFIG) --exists $(Z5_PC_$(1)) 2>/dev/null && echo yes),$(1)))
+
+Z5_FOUND := $(foreach c,$(Z5_REQUEST),$(call z5_has,$(c)))
+Z5_CODEC_CPPFLAGS := $(foreach c,$(Z5_FOUND),-DWITH_$(Z5_DEF_$(c)) $(shell $(PKG_CONFIG) --static --cflags $(Z5_PC_$(c))))
+Z5_CODEC_LIBS := $(foreach c,$(Z5_FOUND),$(shell $(PKG_CONFIG) --static --libs $(Z5_PC_$(c))))
+
+Z5_CPPFLAGS := -DWITH_ZLIB $(Z5_CODEC_CPPFLAGS)
+Z5_LIBS := $(Z5_CODEC_LIBS) -lz
+Z5_USED := zlib $(Z5_FOUND)
+
+PKG_CPPFLAGS = -I../inst/include $(Z5_CPPFLAGS)
+PKG_LIBS = $(Z5_LIBS)
+
+$(info Rcppz5: codecs: $(strip $(Z5_USED)))
+$(foreach c,$(filter-out $(Z5_FOUND),$(filter $(Z5_REQUEST),blosc zstd lz4 bzip2 xz)),$(info Rcppz5: $(c) not found))
+
+# for Rcppz5::CxxFlags() and LdFlags(); a failure to write it must not stop the build
+Z5_DCF := $(shell mkdir -p ../inst && printf 'Codecs: %s\nCPPFLAGS: %s\nLIBS: %s\n' '$(strip $(Z5_USED))' '$(strip $(Z5_CPPFLAGS))' '$(strip $(Z5_LIBS))' > ../inst/z5-config.dcf 2>/dev/null)

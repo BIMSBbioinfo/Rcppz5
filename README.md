@@ -132,6 +132,7 @@ SEXP read_block(std::string store, std::string key,
 | `inst/include/z5/` | The z5 headers, copied from `../z5` |
 | `inst/include/nlohmann/json.hpp` | nlohmann/json 3.12.0, which z5 needs |
 | `configure`, `src/Makevars.in` | Codec detection; writes `src/Makevars` and `inst/z5-config.dcf` |
+| `src/Makevars.win` | The same on Windows, where R does not run `configure`: finds the codecs with `pkg-config` (Rtools) when make runs, and writes `inst/z5-config.dcf` |
 
 ## Updating z5
 
