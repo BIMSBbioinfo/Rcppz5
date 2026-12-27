@@ -6,7 +6,7 @@
 \alias{Rcppz5-package}
 \title{Rcppz5: Read and Write Zarr Arrays with the 'z5' C++ Library}
 \description{
-Reads zarr (v2 and v3) and n5 arrays and attributes, and writes zarr (v2 and v3) arrays, groups and attributes, on the local file system with the header-only 'z5' C++ library.
+Reads zarr (v2 and v3) and n5 arrays and attributes, and writes zarr (v2 and v3) arrays, groups and attributes, on the local file system with the 'z5' C++ library (https://github.com/constantinpape/z5).
 }
 \seealso{
 Useful links:
