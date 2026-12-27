@@ -1,9 +1,14 @@
-# Rcppz5: Read Zarr and N5 Arrays with the 'z5' C++ Library
+# Rcppz5: Read and Write Zarr Arrays with the 'z5' C++ Library
 
-Reads zarr (v2 and v3) and n5 arrays and attributes from the local file
-system with the header-only 'z5' C++ library. Other packages can call
-the readers from C++ through the generated 'Rcppz5.h' header, or use the
-bundled 'z5' and 'nlohmann/json' headers directly through 'LinkingTo'.
+Reads zarr (v2 and v3) and n5 arrays and attributes, and writes zarr (v2
+and v3) arrays, groups and attributes, on the local file system with the
+'z5' C++ library (https://github.com/constantinpape/z5).
+
+## See also
+
+Useful links:
+
+- <http://bioinformatics.mdc-berlin.de/Rcppz5/>
 
 ## Author
 
