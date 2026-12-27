@@ -241,4 +241,22 @@ namespace Rcppz5 {
             std::size_t cached_chunk_ = no_chunk;    // its index, or no_chunk
     };
 
+    // All strings of the 1D string array `key` of the store at `path`.
+    inline std::vector<std::string> read_strings(const std::string & path, const std::string & key) {
+        const auto ds = open_dataset(path, key);
+        if(ds->getDtype() != z5::types::vlen_utf8 || ds->dimension() != 1) {
+            throw std::invalid_argument("z5: '" + node_path(path, key).string() +
+                                        "' is not a 1D array of strings (it is " + dtype_name(ds->getDtype()) +
+                                        " with " + std::to_string(ds->dimension()) + " dimensions)");
+        }
+        const std::size_t n = ds->shape()[0];
+        std::vector<std::string> out(n);
+        if(n > 0) {
+            const z5::multiarray::ArrayView<std::string> view(out.data(), Shape(1, n), Shape(1, 1));
+            const Shape offset(1, 0);
+            z5::multiarray::readSubarray<std::string>(*ds, view, offset.begin(), 1);
+        }
+        return out;
+    }
+
 }

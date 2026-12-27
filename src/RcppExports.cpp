@@ -42,6 +42,105 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// z5_api_stream
+double z5_api_stream(std::string path, std::string key, int dtype, double chunk, Rcpp::NumericVector values, int in_type, double piece, std::string codec, int level, int zarr_format, bool overwrite, bool finalize, bool null_options);
+RcppExport SEXP _Rcppz5_z5_api_stream(SEXP pathSEXP, SEXP keySEXP, SEXP dtypeSEXP, SEXP chunkSEXP, SEXP valuesSEXP, SEXP in_typeSEXP, SEXP pieceSEXP, SEXP codecSEXP, SEXP levelSEXP, SEXP zarr_formatSEXP, SEXP overwriteSEXP, SEXP finalizeSEXP, SEXP null_optionsSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< std::string >::type path(pathSEXP);
+    Rcpp::traits::input_parameter< std::string >::type key(keySEXP);
+    Rcpp::traits::input_parameter< int >::type dtype(dtypeSEXP);
+    Rcpp::traits::input_parameter< double >::type chunk(chunkSEXP);
+    Rcpp::traits::input_parameter< Rcpp::NumericVector >::type values(valuesSEXP);
+    Rcpp::traits::input_parameter< int >::type in_type(in_typeSEXP);
+    Rcpp::traits::input_parameter< double >::type piece(pieceSEXP);
+    Rcpp::traits::input_parameter< std::string >::type codec(codecSEXP);
+    Rcpp::traits::input_parameter< int >::type level(levelSEXP);
+    Rcpp::traits::input_parameter< int >::type zarr_format(zarr_formatSEXP);
+    Rcpp::traits::input_parameter< bool >::type overwrite(overwriteSEXP);
+    Rcpp::traits::input_parameter< bool >::type finalize(finalizeSEXP);
+    Rcpp::traits::input_parameter< bool >::type null_options(null_optionsSEXP);
+    rcpp_result_gen = Rcpp::wrap(z5_api_stream(path, key, dtype, chunk, values, in_type, piece, codec, level, zarr_format, overwrite, finalize, null_options));
+    return rcpp_result_gen;
+END_RCPP
+}
+// z5_api_write_strings
+void z5_api_write_strings(std::string path, std::string key, Rcpp::CharacterVector values, double chunk, int zarr_format, bool overwrite);
+RcppExport SEXP _Rcppz5_z5_api_write_strings(SEXP pathSEXP, SEXP keySEXP, SEXP valuesSEXP, SEXP chunkSEXP, SEXP zarr_formatSEXP, SEXP overwriteSEXP) {
+BEGIN_RCPP
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< std::string >::type path(pathSEXP);
+    Rcpp::traits::input_parameter< std::string >::type key(keySEXP);
+    Rcpp::traits::input_parameter< Rcpp::CharacterVector >::type values(valuesSEXP);
+    Rcpp::traits::input_parameter< double >::type chunk(chunkSEXP);
+    Rcpp::traits::input_parameter< int >::type zarr_format(zarr_formatSEXP);
+    Rcpp::traits::input_parameter< bool >::type overwrite(overwriteSEXP);
+    z5_api_write_strings(path, key, values, chunk, zarr_format, overwrite);
+    return R_NilValue;
+END_RCPP
+}
+// z5_api_read_strings
+Rcpp::CharacterVector z5_api_read_strings(std::string path, std::string key, double out_len);
+RcppExport SEXP _Rcppz5_z5_api_read_strings(SEXP pathSEXP, SEXP keySEXP, SEXP out_lenSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< std::string >::type path(pathSEXP);
+    Rcpp::traits::input_parameter< std::string >::type key(keySEXP);
+    Rcpp::traits::input_parameter< double >::type out_len(out_lenSEXP);
+    rcpp_result_gen = Rcpp::wrap(z5_api_read_strings(path, key, out_len));
+    return rcpp_result_gen;
+END_RCPP
+}
+// z5_api_create_group
+void z5_api_create_group(std::string path, std::string key, int zarr_format);
+RcppExport SEXP _Rcppz5_z5_api_create_group(SEXP pathSEXP, SEXP keySEXP, SEXP zarr_formatSEXP) {
+BEGIN_RCPP
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< std::string >::type path(pathSEXP);
+    Rcpp::traits::input_parameter< std::string >::type key(keySEXP);
+    Rcpp::traits::input_parameter< int >::type zarr_format(zarr_formatSEXP);
+    z5_api_create_group(path, key, zarr_format);
+    return R_NilValue;
+END_RCPP
+}
+// z5_api_set_attributes
+void z5_api_set_attributes(std::string path, std::string key, std::string json);
+RcppExport SEXP _Rcppz5_z5_api_set_attributes(SEXP pathSEXP, SEXP keySEXP, SEXP jsonSEXP) {
+BEGIN_RCPP
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< std::string >::type path(pathSEXP);
+    Rcpp::traits::input_parameter< std::string >::type key(keySEXP);
+    Rcpp::traits::input_parameter< std::string >::type json(jsonSEXP);
+    z5_api_set_attributes(path, key, json);
+    return R_NilValue;
+END_RCPP
+}
+// z5_api_get_attributes
+std::string z5_api_get_attributes(std::string path, std::string key, double out_len);
+RcppExport SEXP _Rcppz5_z5_api_get_attributes(SEXP pathSEXP, SEXP keySEXP, SEXP out_lenSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< std::string >::type path(pathSEXP);
+    Rcpp::traits::input_parameter< std::string >::type key(keySEXP);
+    Rcpp::traits::input_parameter< double >::type out_len(out_lenSEXP);
+    rcpp_result_gen = Rcpp::wrap(z5_api_get_attributes(path, key, out_len));
+    return rcpp_result_gen;
+END_RCPP
+}
+// z5_api_remove
+void z5_api_remove(std::string path, std::string key);
+RcppExport SEXP _Rcppz5_z5_api_remove(SEXP pathSEXP, SEXP keySEXP) {
+BEGIN_RCPP
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< std::string >::type path(pathSEXP);
+    Rcpp::traits::input_parameter< std::string >::type key(keySEXP);
+    z5_api_remove(path, key);
+    return R_NilValue;
+END_RCPP
+}
 // z5_info
 Rcpp::List z5_info(std::string path, std::string key);
 static SEXP _Rcppz5_z5_info_try(SEXP pathSEXP, SEXP keySEXP) {
@@ -184,6 +283,65 @@ RcppExport SEXP _Rcppz5_z5_codecs() {
     UNPROTECT(1);
     return rcpp_result_gen;
 }
+// z5_create_group
+void z5_create_group(std::string path, std::string key, int zarr_format);
+RcppExport SEXP _Rcppz5_z5_create_group(SEXP pathSEXP, SEXP keySEXP, SEXP zarr_formatSEXP) {
+BEGIN_RCPP
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< std::string >::type path(pathSEXP);
+    Rcpp::traits::input_parameter< std::string >::type key(keySEXP);
+    Rcpp::traits::input_parameter< int >::type zarr_format(zarr_formatSEXP);
+    z5_create_group(path, key, zarr_format);
+    return R_NilValue;
+END_RCPP
+}
+// z5_set_attributes
+void z5_set_attributes(std::string path, std::string key, SEXP attributes);
+RcppExport SEXP _Rcppz5_z5_set_attributes(SEXP pathSEXP, SEXP keySEXP, SEXP attributesSEXP) {
+BEGIN_RCPP
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< std::string >::type path(pathSEXP);
+    Rcpp::traits::input_parameter< std::string >::type key(keySEXP);
+    Rcpp::traits::input_parameter< SEXP >::type attributes(attributesSEXP);
+    z5_set_attributes(path, key, attributes);
+    return R_NilValue;
+END_RCPP
+}
+// z5_drop_consolidated
+bool z5_drop_consolidated(std::string path, std::string key);
+RcppExport SEXP _Rcppz5_z5_drop_consolidated(SEXP pathSEXP, SEXP keySEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< std::string >::type path(pathSEXP);
+    Rcpp::traits::input_parameter< std::string >::type key(keySEXP);
+    rcpp_result_gen = Rcpp::wrap(z5_drop_consolidated(path, key));
+    return rcpp_result_gen;
+END_RCPP
+}
+// z5_write_array
+Rcpp::List z5_write_array(SEXP x, std::string path, std::string key, SEXP chunks, std::string dtype, int zarr_format, std::string codec, int level, std::string blosc_cname, int blosc_shuffle, bool overwrite, SEXP dimension_names, int n_threads);
+RcppExport SEXP _Rcppz5_z5_write_array(SEXP xSEXP, SEXP pathSEXP, SEXP keySEXP, SEXP chunksSEXP, SEXP dtypeSEXP, SEXP zarr_formatSEXP, SEXP codecSEXP, SEXP levelSEXP, SEXP blosc_cnameSEXP, SEXP blosc_shuffleSEXP, SEXP overwriteSEXP, SEXP dimension_namesSEXP, SEXP n_threadsSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< SEXP >::type x(xSEXP);
+    Rcpp::traits::input_parameter< std::string >::type path(pathSEXP);
+    Rcpp::traits::input_parameter< std::string >::type key(keySEXP);
+    Rcpp::traits::input_parameter< SEXP >::type chunks(chunksSEXP);
+    Rcpp::traits::input_parameter< std::string >::type dtype(dtypeSEXP);
+    Rcpp::traits::input_parameter< int >::type zarr_format(zarr_formatSEXP);
+    Rcpp::traits::input_parameter< std::string >::type codec(codecSEXP);
+    Rcpp::traits::input_parameter< int >::type level(levelSEXP);
+    Rcpp::traits::input_parameter< std::string >::type blosc_cname(blosc_cnameSEXP);
+    Rcpp::traits::input_parameter< int >::type blosc_shuffle(blosc_shuffleSEXP);
+    Rcpp::traits::input_parameter< bool >::type overwrite(overwriteSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type dimension_names(dimension_namesSEXP);
+    Rcpp::traits::input_parameter< int >::type n_threads(n_threadsSEXP);
+    rcpp_result_gen = Rcpp::wrap(z5_write_array(x, path, key, chunks, dtype, zarr_format, codec, level, blosc_cname, blosc_shuffle, overwrite, dimension_names, n_threads));
+    return rcpp_result_gen;
+END_RCPP
+}
 
 // validate (ensure exported C++ functions exist before calling them)
 static int _Rcppz5_RcppExport_validate(const char* sig) { 
@@ -210,10 +368,21 @@ RcppExport SEXP _Rcppz5_RcppExport_registerCCallable() {
 static const R_CallMethodDef CallEntries[] = {
     {"_Rcppz5_z5_api_info", (DL_FUNC) &_Rcppz5_z5_api_info, 2},
     {"_Rcppz5_z5_read_raw", (DL_FUNC) &_Rcppz5_z5_read_raw, 7},
+    {"_Rcppz5_z5_api_stream", (DL_FUNC) &_Rcppz5_z5_api_stream, 13},
+    {"_Rcppz5_z5_api_write_strings", (DL_FUNC) &_Rcppz5_z5_api_write_strings, 6},
+    {"_Rcppz5_z5_api_read_strings", (DL_FUNC) &_Rcppz5_z5_api_read_strings, 3},
+    {"_Rcppz5_z5_api_create_group", (DL_FUNC) &_Rcppz5_z5_api_create_group, 3},
+    {"_Rcppz5_z5_api_set_attributes", (DL_FUNC) &_Rcppz5_z5_api_set_attributes, 3},
+    {"_Rcppz5_z5_api_get_attributes", (DL_FUNC) &_Rcppz5_z5_api_get_attributes, 3},
+    {"_Rcppz5_z5_api_remove", (DL_FUNC) &_Rcppz5_z5_api_remove, 2},
     {"_Rcppz5_z5_info", (DL_FUNC) &_Rcppz5_z5_info, 2},
     {"_Rcppz5_z5_read", (DL_FUNC) &_Rcppz5_z5_read, 5},
     {"_Rcppz5_z5_attributes", (DL_FUNC) &_Rcppz5_z5_attributes, 3},
     {"_Rcppz5_z5_codecs", (DL_FUNC) &_Rcppz5_z5_codecs, 0},
+    {"_Rcppz5_z5_create_group", (DL_FUNC) &_Rcppz5_z5_create_group, 3},
+    {"_Rcppz5_z5_set_attributes", (DL_FUNC) &_Rcppz5_z5_set_attributes, 3},
+    {"_Rcppz5_z5_drop_consolidated", (DL_FUNC) &_Rcppz5_z5_drop_consolidated, 2},
+    {"_Rcppz5_z5_write_array", (DL_FUNC) &_Rcppz5_z5_write_array, 13},
     {"_Rcppz5_RcppExport_registerCCallable", (DL_FUNC) &_Rcppz5_RcppExport_registerCCallable, 0},
     {NULL, NULL, 0}
 };
