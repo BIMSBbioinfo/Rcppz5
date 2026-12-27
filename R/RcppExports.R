@@ -9,6 +9,34 @@
     .Call(`_Rcppz5_z5_read_raw`, path, key, offset, count, out_type, piece, reverse)
 }
 
+.z5_api_stream <- function(path, key, dtype, chunk, values, in_type, piece, codec, level, zarr_format, overwrite, finalize, null_options = FALSE) {
+    .Call(`_Rcppz5_z5_api_stream`, path, key, dtype, chunk, values, in_type, piece, codec, level, zarr_format, overwrite, finalize, null_options)
+}
+
+.z5_api_write_strings <- function(path, key, values, chunk, zarr_format, overwrite) {
+    invisible(.Call(`_Rcppz5_z5_api_write_strings`, path, key, values, chunk, zarr_format, overwrite))
+}
+
+.z5_api_read_strings <- function(path, key, out_len = -1) {
+    .Call(`_Rcppz5_z5_api_read_strings`, path, key, out_len)
+}
+
+.z5_api_create_group <- function(path, key, zarr_format) {
+    invisible(.Call(`_Rcppz5_z5_api_create_group`, path, key, zarr_format))
+}
+
+.z5_api_set_attributes <- function(path, key, json) {
+    invisible(.Call(`_Rcppz5_z5_api_set_attributes`, path, key, json))
+}
+
+.z5_api_get_attributes <- function(path, key, out_len = -1) {
+    .Call(`_Rcppz5_z5_api_get_attributes`, path, key, out_len)
+}
+
+.z5_api_remove <- function(path, key) {
+    invisible(.Call(`_Rcppz5_z5_api_remove`, path, key))
+}
+
 #' Describe a zarr or n5 array
 #'
 #' @param path Path of a zarr (v2 or v3) or n5 store, or of an array.
@@ -70,6 +98,22 @@ z5_attributes <- function(path, key = "", json = FALSE) {
 #' @export
 z5_codecs <- function() {
     .Call(`_Rcppz5_z5_codecs`)
+}
+
+.z5_create_group <- function(path, key = "", zarr_format = 2L) {
+    invisible(.Call(`_Rcppz5_z5_create_group`, path, key, zarr_format))
+}
+
+.z5_set_attributes <- function(path, key, attributes) {
+    invisible(.Call(`_Rcppz5_z5_set_attributes`, path, key, attributes))
+}
+
+.z5_drop_consolidated <- function(path, key = "") {
+    .Call(`_Rcppz5_z5_drop_consolidated`, path, key)
+}
+
+.z5_write <- function(x, path, key, chunks, dtype, zarr_format, codec, level, blosc_cname, blosc_shuffle, overwrite, dimension_names, n_threads) {
+    .Call(`_Rcppz5_z5_write_array`, x, path, key, chunks, dtype, zarr_format, codec, level, blosc_cname, blosc_shuffle, overwrite, dimension_names, n_threads)
 }
 
 # Register entry points for exported C++ functions

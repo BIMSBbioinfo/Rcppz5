@@ -8,3 +8,8 @@ inst/z5-config.dcf
 .DS_Store
 
 docs
+inst/doc
+/doc/
+/Meta/
+vignettes/*.html
+vignettes/*.R
