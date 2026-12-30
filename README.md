@@ -3,7 +3,7 @@
 Rcppz5 is an R wrapper for the 'z5' C++ library (https://github.com/constantinpape/z5) 
 that reads zarr (v2 and v3) and n5 arrays and attributes, and writes zarr 
 (v2 and v3) arrays, groups and attributes. It also provides a C interface and the
-z5 headers for other packages' C/C++ code (`LinkingTo: Rcppz5`).
+z5 headers for C/C++ code of other R packages depending on Rcppz5 (`LinkingTo: Rcppz5`).
 
 ## Install
 
@@ -29,7 +29,7 @@ z5_read("out.zarr", "x")
 See [Getting started](vignettes/Rcppz5.Rmd) vignette for more about 
 reading and writing arrays, groups and attributes from R.
   
-## Usage in C++/Rcpp
+## Usage in C (Rcpp)
 
 ```cpp
 #include <Rcppz5/c_api.h>
@@ -52,9 +52,10 @@ api->read(a, &offset, &count, RCPPZ5_FLOAT64, y, err, sizeof err);
 api->close(a);
 ```
 
-See [Using Rcppz5 from other packages](vignettes/using-from-other-packages.Rmd) 
-vignette for more about the C interface, the generated C++ header and the 
-bundled z5 headers.
+See the vignettes [The C interface](vignettes/c_interface.Rmd) for more about this
+interface and the generated C++ header, [Using the z5 headers](vignettes/z5_interface.Rmd)
+for compiling z5 in your package, and [Additional utilities](vignettes/additional_utilities.Rmd)
+for Rcppz5's C++ helpers.
 
 ## Updating z5
 

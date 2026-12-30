@@ -14,8 +14,9 @@ knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
 Rcppz5 reads zarr (v2 and v3) and n5 arrays, and writes zarr (v2 and v3) arrays,
 groups and attributes, on the local file system. It uses the header-only
 [z5](https://github.com/constantinpape/z5) C++ library. This vignette shows how to
-read and write arrays from R; `vignette("using-from-other-packages")` is for
-packages that want to do it from their own C++ code.
+read and write arrays from R; `vignette("c_interface")`, `vignette("z5_interface")`
+and `vignette("additional_utilities")` are for packages that want to do it from their
+own C or C++ code.
 
 ```{r}
 library(Rcppz5)
