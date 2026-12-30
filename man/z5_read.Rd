@@ -36,3 +36,9 @@ integers beyond 2^53 lose precision); complex to complex; strings to
 character; variable-length bytes to a list of raw vectors. Missing chunks
 read as the fill value.
 }
+\examples{
+store <- tempfile(fileext = ".zarr")
+z5_write(matrix(1:6, 2), store, "x")
+z5_read(store, "x")
+z5_read(store, "x", start = c(1, 2), count = c(2, 2))
+}

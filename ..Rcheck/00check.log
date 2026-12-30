@@ -1,0 +1,15 @@
+* using log directory ‘/Users/amanuky/Artur-man Dropbox/Artür Manukyan/Research/MDC/Projects/SpatialData/Packages/Rcppz5/..Rcheck’
+* using R version 4.6.2 (2026-10-29)
+* using platform: aarch64-apple-darwin23
+* R was compiled by
+    Apple clang version 17.0.0 (clang-1700.3.19.1)
+    GNU Fortran (GCC) 14.2.0
+* running under: macOS Sequoia 15.1.1
+* using session charset: UTF-8
+* current time: 2026-12-30 20:39:13 UTC
+* using option ‘--as-cran’
+* checking for file ‘./DESCRIPTION’ ... ERROR
+Required fields missing or empty:
+  ‘Author’ ‘Maintainer’
+* DONE
+Status: 1 ERROR

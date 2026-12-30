@@ -45,6 +45,10 @@
 #' @return A list with `path`, `format` (`"zarr"` or `"n5"`), `zarr_format`,
 #'   `dtype`, `shape`, `chunks`, `shards` (`NULL` unless sharded),
 #'   `compressor` and `dimension_names` (`NULL` if the array has none).
+#' @examples
+#' store <- tempfile(fileext = ".zarr")
+#' z5_write(matrix(1:6, 2), store, "x")
+#' z5_info(store, "x")
 #' @export
 z5_info <- function(path, key = "") {
     .Call(`_Rcppz5_z5_info`, path, key)
@@ -70,6 +74,11 @@ z5_info <- function(path, key = "") {
 #' @param n_threads Number of threads to read chunks with.
 #' @return A vector for arrays with 0 or 1 dimensions, otherwise an array
 #'   with `dim` equal to `count`.
+#' @examples
+#' store <- tempfile(fileext = ".zarr")
+#' z5_write(matrix(1:6, 2), store, "x")
+#' z5_read(store, "x")
+#' z5_read(store, "x", start = c(1, 2), count = c(2, 2))
 #' @export
 z5_read <- function(path, key = "", start = NULL, count = NULL, n_threads = 1L) {
     .Call(`_Rcppz5_z5_read`, path, key, start, count, n_threads)
@@ -83,6 +92,10 @@ z5_read <- function(path, key = "", start = NULL, count = NULL, n_threads = 1L) 
 #' @param json If `TRUE`, return the attributes as a JSON string.
 #' @return A named list (JSON arrays of numbers, strings or booleans become
 #'   vectors), or a string if `json = TRUE`.
+#' @examples
+#' store <- tempfile(fileext = ".zarr")
+#' z5_write(1:3, store, "x", attributes = list(units = "um"))
+#' z5_attributes(store, "x")
 #' @export
 z5_attributes <- function(path, key = "", json = FALSE) {
     .Call(`_Rcppz5_z5_attributes`, path, key, json)
@@ -95,6 +108,8 @@ z5_attributes <- function(path, key = "", json = FALSE) {
 #' their libraries were found at installation.
 #'
 #' @return A named logical vector.
+#' @examples
+#' z5_codecs()
 #' @export
 z5_codecs <- function() {
     .Call(`_Rcppz5_z5_codecs`)
