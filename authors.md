@@ -5,10 +5,10 @@
 - **Artür Manukyan**. Author, maintainer.
 
 - **Constantin Pape**. Contributor, copyright holder.  
-  author of the bundled 'z5' library
+  author of the 'z5' library
 
 - **Niels Lohmann**. Copyright holder.  
-  author of the bundled 'nlohmann/json' library
+  author of the 'nlohmann/json' library
 
 ## Citation
 
