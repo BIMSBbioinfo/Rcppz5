@@ -35,7 +35,9 @@
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><a class="dropdown-item" href="articles/using-from-other-packages.html">Using Rcppz5 C++ headers from other packages</a></li>
+<li><a class="dropdown-item" href="articles/additional_utilities.html">Additional utilities</a></li>
+    <li><a class="dropdown-item" href="articles/c_interface.html">The C interface</a></li>
+    <li><a class="dropdown-item" href="articles/z5_interface.html">Using the z5 headers</a></li>
   </ul>
 </li>
       </ul>
@@ -53,7 +55,7 @@
   <main id="main" class="col-md-9"><div class="section level1">
 <div class="page-header"><h1 id="rcppz5">Rcppz5<a class="anchor" aria-label="anchor" href="#rcppz5"></a>
 </h1></div>
-<p>Rcppz5 is an R wrapper for the ‘z5’ C++ library (<a href="https://github.com/constantinpape/z5" class="external-link uri">https://github.com/constantinpape/z5</a>) that reads zarr (v2 and v3) and n5 arrays and attributes, and writes zarr (v2 and v3) arrays, groups and attributes. It also provides a C interface and the z5 headers for other packages’ C/C++ code (<code>LinkingTo: Rcppz5</code>).</p>
+<p>Rcppz5 is an R wrapper for the ‘z5’ C++ library (<a href="https://github.com/constantinpape/z5" class="external-link uri">https://github.com/constantinpape/z5</a>) that reads zarr (v2 and v3) and n5 arrays and attributes, and writes zarr (v2 and v3) arrays, groups and attributes. It also provides a C interface and the z5 headers for C/C++ code of other R packages depending on Rcppz5 (<code>LinkingTo: Rcppz5</code>).</p>
 <div class="section level2">
 <h2 id="install">Install<a class="anchor" aria-label="anchor" href="#install"></a>
 </h2>
@@ -72,7 +74,7 @@
 <p>See <a href="vignettes/Rcppz5.Rmd">Getting started</a> vignette for more about reading and writing arrays, groups and attributes from R.</p>
 </div>
 <div class="section level2">
-<h2 id="usage-in-crcpp">Usage in C++/Rcpp<a class="anchor" aria-label="anchor" href="#usage-in-crcpp"></a>
+<h2 id="usage-in-c-rcpp">Usage in C (Rcpp)<a class="anchor" aria-label="anchor" href="#usage-in-c-rcpp"></a>
 </h2>
 <div class="sourceCode" id="cb3"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;Rcppz5/c_api.h&gt;</span></span>
 <span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a></span>
@@ -92,7 +94,7 @@
 <span id="cb3-16"><a href="#cb3-16" tabindex="-1"></a>Rcppz5_array <span class="op">*</span>a <span class="op">=</span> api<span class="op">-&gt;</span>open<span class="op">(</span><span class="st">"out.zarr"</span><span class="op">,</span> <span class="st">"y"</span><span class="op">,</span> err<span class="op">,</span> <span class="kw">sizeof</span> err<span class="op">);</span></span>
 <span id="cb3-17"><a href="#cb3-17" tabindex="-1"></a>api<span class="op">-&gt;</span>read<span class="op">(</span>a<span class="op">,</span> <span class="op">&amp;</span>offset<span class="op">,</span> <span class="op">&amp;</span>count<span class="op">,</span> RCPPZ5_FLOAT64<span class="op">,</span> y<span class="op">,</span> err<span class="op">,</span> <span class="kw">sizeof</span> err<span class="op">);</span></span>
 <span id="cb3-18"><a href="#cb3-18" tabindex="-1"></a>api<span class="op">-&gt;</span>close<span class="op">(</span>a<span class="op">);</span></span></code></pre></div>
-<p>See <a href="vignettes/using-from-other-packages.Rmd">Using Rcppz5 from other packages</a> vignette for more about the C interface, the generated C++ header and the bundled z5 headers.</p>
+<p>See the vignettes <a href="vignettes/c_interface.Rmd">The C interface</a> for more about this interface and the generated C++ header, <a href="vignettes/z5_interface.Rmd">Using the z5 headers</a> for compiling z5 in your package, and <a href="vignettes/additional_utilities.Rmd">Additional utilities</a> for Rcppz5’s C++ helpers.</p>
 </div>
 <div class="section level2">
 <h2 id="updating-z5">Updating z5<a class="anchor" aria-label="anchor" href="#updating-z5"></a>

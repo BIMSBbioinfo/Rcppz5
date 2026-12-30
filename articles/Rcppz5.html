@@ -33,7 +33,9 @@
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><a class="dropdown-item" href="../articles/using-from-other-packages.html">Using Rcppz5 C++ headers from other packages</a></li>
+<li><a class="dropdown-item" href="../articles/additional_utilities.html">Additional utilities</a></li>
+    <li><a class="dropdown-item" href="../articles/c_interface.html">The C interface</a></li>
+    <li><a class="dropdown-item" href="../articles/z5_interface.html">Using the z5 headers</a></li>
   </ul>
 </li>
       </ul>
@@ -67,8 +69,10 @@
 v3) arrays, groups and attributes, on the local file system. It uses the
 header-only <a href="https://github.com/constantinpape/z5" class="external-link">z5</a> C++
 library. This vignette shows how to read and write arrays from R;
-<code><a href="../articles/using-from-other-packages.html">vignette("using-from-other-packages")</a></code> is for packages that
-want to do it from their own C++ code.</p>
+<code><a href="../articles/c_interface.html">vignette("c_interface")</a></code>,
+<code><a href="../articles/z5_interface.html">vignette("z5_interface")</a></code> and
+<code><a href="../articles/additional_utilities.html">vignette("additional_utilities")</a></code> are for packages that want
+to do it from their own C or C++ code.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="http://bioinformatics.mdc-berlin.de/Rcppz5/">Rcppz5</a></span><span class="op">)</span></span></code></pre></div>
 <div class="section level2">
