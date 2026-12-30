@@ -1,8 +1,9 @@
 # Rcppz5
 
-Read zarr (v2, v3) and n5 arrays, and write zarr (v2, v3) arrays, in R with
-the header-only [z5](https://github.com/constantinpape/z5) C++ library, and
-use z5 from other packages' C++ code.
+Rcppz5 is an R wrapper for the 'z5' C++ library (https://github.com/constantinpape/z5) 
+that reads zarr (v2 and v3) and n5 arrays and attributes, and writes zarr 
+(v2 and v3) arrays, groups and attributes. It also provides a C interface and the
+z5 headers for other packages' C/C++ code (`LinkingTo: Rcppz5`).
 
 ## Install
 
@@ -17,7 +18,7 @@ zstd, lz4, bzip2 and xz when it finds them (via `pkg-config`); on macOS,
 the optional codecs, or `RCPPZ5_CODECS=none` for zlib only. Chunks that use
 a codec that was not compiled in cannot be read; `z5_codecs()` lists them.
 
-## Use
+## Usage in R
 
 ```r
 library(Rcppz5)
@@ -25,11 +26,35 @@ z5_write(matrix(rnorm(20), 4), "out.zarr", "x")
 z5_read("out.zarr", "x")
 ```
 
-- [Getting started](vignettes/Rcppz5.Rmd) (`vignette("Rcppz5")`): reading and writing
-  arrays, groups and attributes from R.
-- [Using Rcppz5 from other packages](vignettes/using-from-other-packages.Rmd)
-  (`vignette("using-from-other-packages")`): the C interface, the generated C++ header
-  and the bundled z5 headers.
+See [Getting started](vignettes/Rcppz5.Rmd) vignette for more about 
+reading and writing arrays, groups and attributes from R.
+  
+## Usage in C++/Rcpp
+
+```cpp
+#include <Rcppz5/c_api.h>
+
+const Rcppz5_api *api = Rcppz5_load_api();   // after requireNamespace("Rcppz5") in R
+char err[256];                               // calls return non-zero on error, message in err
+
+// write
+double x[5] = {1, 2, 3, 4, 5};
+Rcppz5_writer *w = api->create_writer("out.zarr", "y", RCPPZ5_FLOAT64, 0, NULL, err, sizeof err);
+api->append(w, RCPPZ5_FLOAT64, x, 5, err, sizeof err);
+api->finalize(w, err, sizeof err);
+api->close_writer(w);
+
+// read
+double y[5];
+uint64_t offset = 0, count = 5;
+Rcppz5_array *a = api->open("out.zarr", "y", err, sizeof err);
+api->read(a, &offset, &count, RCPPZ5_FLOAT64, y, err, sizeof err);
+api->close(a);
+```
+
+See [Using Rcppz5 from other packages](vignettes/using-from-other-packages.Rmd) 
+vignette for more about the C interface, the generated C++ header and the 
+bundled z5 headers.
 
 ## Updating z5
 
@@ -41,6 +66,3 @@ z5, copy them again and reinstall:
 tools/sync-z5.sh            # or: tools/sync-z5.sh /path/to/z5
 R CMD INSTALL .
 ```
-
-After changing the exported functions in `src/`, run
-`Rcpp::compileAttributes()` and `roxygen2::roxygenise()`.
