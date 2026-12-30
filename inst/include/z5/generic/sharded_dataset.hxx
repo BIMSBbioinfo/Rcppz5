@@ -52,7 +52,7 @@ namespace generic {
         //
 
         inline void writeChunk(const types::ShapeType & chunkIndices, const void * dataIn,
-                               const bool isVarlen=false, const std::size_t varSize=0) const {
+                               const bool isVarlen=false, const std::size_t varSize=0) const override {
             if(!handle_.mode().canWrite()) {
                 throw std::invalid_argument("Cannot write data in file mode " + handle_.mode().printMode());
             }
@@ -66,7 +66,7 @@ namespace generic {
             writeInnerBlob(chunkIndices, std::move(blob), nonEmpty);
         }
 
-        inline bool readChunk(const types::ShapeType & chunkIndices, void * dataOut) const {
+        inline bool readChunk(const types::ShapeType & chunkIndices, void * dataOut) const override {
             std::vector<char> buffer;
             readRawChunk(chunkIndices, buffer);
             util::decompress<T>(buffer, dataOut, defaultChunkSize(), Mixin::compressor_, Mixin::arrayCodecs_);
@@ -74,7 +74,7 @@ namespace generic {
         }
 
         inline void readRawChunk(const types::ShapeType & chunkIndices,
-                                 std::vector<char> & buffer) const {
+                                 std::vector<char> & buffer) const override {
             std::vector<util::ShardEntry> entries;
             std::vector<char> shardBuf;
             if(!readShard(chunkIndices, shardBuf, entries)) {
@@ -89,13 +89,13 @@ namespace generic {
             buffer.assign(shardBuf.begin() + e.offset, shardBuf.begin() + e.offset + e.nbytes);
         }
 
-        inline void checkRequestType(const std::type_info & type) const {
+        inline void checkRequestType(const std::type_info & type) const override {
             if(type != typeid(T)) {
                 throw std::runtime_error("Request has wrong type");
             }
         }
 
-        inline bool chunkExists(const types::ShapeType & chunkId) const {
+        inline bool chunkExists(const types::ShapeType & chunkId) const override {
             std::vector<util::ShardEntry> entries;
             std::vector<char> shardBuf;
             if(!readShard(chunkId, shardBuf, entries)) {
@@ -104,7 +104,7 @@ namespace generic {
             return !entries[util::shardSlot(chunkId, chunksPerShard_)].empty();
         }
 
-        inline std::size_t getChunkSize(const types::ShapeType & chunkId) const {
+        inline std::size_t getChunkSize(const types::ShapeType & chunkId) const override {
             // element count of the (bounded) chunk, like the plain datasets --
             // NOT the compressed byte count of the shard slot
             ChunkHandleType chunk(handle_, chunkId, defaultChunkShape(), shape());
@@ -113,7 +113,7 @@ namespace generic {
 
         inline void getChunkShape(const types::ShapeType & chunkId,
                                   types::ShapeType & chunkShape,
-                                  const bool fromHeader=false) const {
+                                  const bool fromHeader=false) const override {
             ChunkHandleType chunk(handle_, chunkId, defaultChunkShape(), shape());
             const auto & cshape = chunk.shape();
             chunkShape.resize(cshape.size());
@@ -122,12 +122,12 @@ namespace generic {
 
         inline std::size_t getChunkShape(const types::ShapeType & chunkId,
                                          const unsigned dim,
-                                         const bool fromHeader=false) const {
+                                         const bool fromHeader=false) const override {
             ChunkHandleType chunk(handle_, chunkId, defaultChunkShape(), shape());
             return chunk.shape()[dim];
         }
 
-        inline bool checkVarlenChunk(const types::ShapeType & chunkId, std::size_t & chunkSize) const {
+        inline bool checkVarlenChunk(const types::ShapeType & chunkId, std::size_t & chunkSize) const override {
             ChunkHandleType chunk(handle_, chunkId, defaultChunkShape(), shape());
             chunkSize = chunk.size();
             return false;
@@ -137,24 +137,24 @@ namespace generic {
         // compression / fill value
         //
 
-        inline types::Compressor getCompressor() const {return Mixin::compressor_->type();}
-        inline void getCompressor(std::string & compressor) const {
+        inline types::Compressor getCompressor() const override {return Mixin::compressor_->type();}
+        inline void getCompressor(std::string & compressor) const override {
             types::CompressionOptions opts;
             Mixin::compressor_->getOptions(opts);
             compressor = types::compressorName(getCompressor(), opts, true);
         }
-        inline void getCompressionOptions(types::CompressionOptions & opts) const {
+        inline void getCompressionOptions(types::CompressionOptions & opts) const override {
             Mixin::compressor_->getOptions(opts);
         }
         inline void decompress(const std::vector<char> & buffer,
-                               void * dataOut, const std::size_t data_size) const {
+                               void * dataOut, const std::size_t data_size) const override {
             util::decompress<T>(buffer, dataOut, data_size, Mixin::compressor_, Mixin::arrayCodecs_);
         }
         inline void decompress(const char * buffer, std::size_t nBytes,
-                               void * dataOut, const std::size_t data_size) const {
+                               void * dataOut, const std::size_t data_size) const override {
             util::decompress<T>(buffer, nBytes, dataOut, data_size, Mixin::compressor_, Mixin::arrayCodecs_);
         }
-        inline void getFillValue(void * fillValue) const {
+        inline void getFillValue(void * fillValue) const override {
             *((T*) fillValue) = Mixin::fillValue_;
         }
 
@@ -162,8 +162,8 @@ namespace generic {
         // sharding info
         //
 
-        inline bool isSharded() const {return true;}
-        inline types::ShapeType shardShape() const {return shardShape_;}
+        inline bool isSharded() const override {return true;}
+        inline types::ShapeType shardShape() const override {return shardShape_;}
 
         //
         // batched shard IO (used by the shard-aware sub-array paths)
@@ -252,16 +252,16 @@ namespace generic {
         // paths and removal
         //
 
-        inline const FileMode & mode() const {return handle_.mode();}
-        inline const fs::path & path() const {return STORE::path(handle_);}
-        inline void chunkPath(const types::ShapeType & chunkId, fs::path & path) const {
+        inline const FileMode & mode() const override {return handle_.mode();}
+        inline const fs::path & path() const override {return STORE::path(handle_);}
+        inline void chunkPath(const types::ShapeType & chunkId, fs::path & path) const override {
             ChunkHandleType shardChunk(handle_, util::shardId(chunkId, chunksPerShard_), shardShape_, shape());
             STORE::chunkPath(shardChunk, path);
         }
-        inline void removeChunk(const types::ShapeType & chunkId) const {
+        inline void removeChunk(const types::ShapeType & chunkId) const override {
             writeInnerBlob(chunkId, std::vector<char>(), false);
         }
-        inline void remove() const {handle_.remove();}
+        inline void remove() const override {handle_.remove();}
 
         // delete copy constructor and assignment operator
         // because the compressor cannot be copied by default
