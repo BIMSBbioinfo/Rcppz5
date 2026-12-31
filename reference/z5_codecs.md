@@ -13,3 +13,11 @@ z5_codecs()
 ## Value
 
 A named logical vector.
+
+## Examples
+
+``` r
+z5_codecs()
+#> blosc bzip2  gzip   lz4   raw    xz  zlib  zstd 
+#>  TRUE  TRUE  TRUE  TRUE  TRUE  TRUE  TRUE  TRUE 
+```

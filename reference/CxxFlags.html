@@ -69,6 +69,14 @@ calls the readers compiled into Rcppz5, through <code>&lt;Rcppz5.h&gt;</code>, n
 this: <code>LinkingTo: Rcpp, Rcppz5</code> and <code>Imports: Rcppz5</code> suffice.</p>
     </div>
 
+    <div class="section level2">
+    <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="fu">CxxFlags</span><span class="op">(</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> -DWITH_ZLIB -DWITH_BLOSC -DWITH_ZSTD -DWITH_LZ4 -DWITH_BZIP2 -DWITH_XZ</span>
+<span class="r-in"><span><span class="fu">LdFlags</span><span class="op">(</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> -lz -lblosc -lzstd -llz4 -lxxhash -lbz2 -llzma</span>
+</code></pre></div>
+    </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside></div>
 

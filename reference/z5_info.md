@@ -24,3 +24,38 @@ z5_info(path, key = "")
 A list with `path`, `format` (`"zarr"` or `"n5"`), `zarr_format`,
 `dtype`, `shape`, `chunks`, `shards` (`NULL` unless sharded),
 `compressor` and `dimension_names` (`NULL` if the array has none).
+
+## Examples
+
+``` r
+store <- tempfile(fileext = ".zarr")
+z5_write(matrix(1:6, 2), store, "x")
+z5_info(store, "x")
+#> $path
+#> [1] "/tmp/RtmpxqwuRt/file1cb68967082.zarr/x"
+#> 
+#> $format
+#> [1] "zarr"
+#> 
+#> $zarr_format
+#> [1] 2
+#> 
+#> $dtype
+#> [1] "int32"
+#> 
+#> $shape
+#> [1] 2 3
+#> 
+#> $chunks
+#> [1] 2 3
+#> 
+#> $shards
+#> NULL
+#> 
+#> $compressor
+#> [1] "zlib"
+#> 
+#> $dimension_names
+#> NULL
+#> 
+```

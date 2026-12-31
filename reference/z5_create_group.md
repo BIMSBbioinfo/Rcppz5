@@ -37,3 +37,10 @@ z5_create_group(path, key = "", zarr_format = 2L)
 
 [`z5_write()`](http://bioinformatics.mdc-berlin.de/Rcppz5/reference/z5_write.md),
 [`z5_set_attributes()`](http://bioinformatics.mdc-berlin.de/Rcppz5/reference/z5_set_attributes.md)
+
+## Examples
+
+``` r
+store <- tempfile(fileext = ".zarr")
+z5_create_group(store, "images")
+```

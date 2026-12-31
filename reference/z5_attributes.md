@@ -26,3 +26,14 @@ z5_attributes(path, key = "", json = FALSE)
 
 A named list (JSON arrays of numbers, strings or booleans become
 vectors), or a string if `json = TRUE`.
+
+## Examples
+
+``` r
+store <- tempfile(fileext = ".zarr")
+z5_write(1:3, store, "x", attributes = list(units = "um"))
+z5_attributes(store, "x")
+#> $units
+#> [1] "um"
+#> 
+```

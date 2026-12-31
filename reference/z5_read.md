@@ -47,3 +47,18 @@ integer; uint32, int64, uint64, float32 and float64 to double (64-bit
 integers beyond 2^53 lose precision); complex to complex; strings to
 character; variable-length bytes to a list of raw vectors. Missing
 chunks read as the fill value.
+
+## Examples
+
+``` r
+store <- tempfile(fileext = ".zarr")
+z5_write(matrix(1:6, 2), store, "x")
+z5_read(store, "x")
+#>      [,1] [,2] [,3]
+#> [1,]    1    3    5
+#> [2,]    2    4    6
+z5_read(store, "x", start = c(1, 2), count = c(2, 2))
+#>      [,1] [,2]
+#> [1,]    3    5
+#> [2,]    4    6
+```

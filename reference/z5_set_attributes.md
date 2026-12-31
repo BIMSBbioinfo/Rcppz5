@@ -38,3 +38,18 @@ z5_set_attributes(path, key = "", attributes)
 
 [`z5_attributes()`](http://bioinformatics.mdc-berlin.de/Rcppz5/reference/z5_attributes.md)
 to read them.
+
+## Examples
+
+``` r
+store <- tempfile(fileext = ".zarr")
+z5_create_group(store, "images")
+z5_set_attributes(store, "images", list(units = "um", scale = c(1, 0.5)))
+z5_attributes(store, "images")
+#> $scale
+#> [1] 1.0 0.5
+#> 
+#> $units
+#> [1] "um"
+#> 
+```
