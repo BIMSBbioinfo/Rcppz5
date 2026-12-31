@@ -27,3 +27,7 @@ and its \code{DESCRIPTION} has \verb{LinkingTo: Rcpp, Rcppz5}. A package that on
 calls the readers compiled into Rcppz5, through \verb{<Rcppz5.h>}, needs none of
 this: \verb{LinkingTo: Rcpp, Rcppz5} and \code{Imports: Rcppz5} suffice.
 }
+\examples{
+CxxFlags()
+LdFlags()
+}

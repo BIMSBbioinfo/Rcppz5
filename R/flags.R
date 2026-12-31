@@ -15,6 +15,9 @@
 #' this: `LinkingTo: Rcpp, Rcppz5` and `Imports: Rcppz5` suffice.
 #'
 #' @return The flags, invisibly; they are also printed, for use in Makevars.
+#' @examples
+#' CxxFlags()
+#' LdFlags()
 #' @export
 CxxFlags <- function() {
   flags <- z5_config("CPPFLAGS")

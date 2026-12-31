@@ -20,3 +20,8 @@ A list with \code{path}, \code{format} (\code{"zarr"} or \code{"n5"}), \code{zar
 \description{
 Describe a zarr or n5 array
 }
+\examples{
+store <- tempfile(fileext = ".zarr")
+z5_write(matrix(1:6, 2), store, "x")
+z5_info(store, "x")
+}

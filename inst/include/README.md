@@ -12,7 +12,7 @@ sync overwrites them.
 | `git describe` | `3.0.2-17-g4bb70e9` |
 | Commit date | 2026-12-14 |
 | Commit message | Support variable-length bytes arrays (#271) |
-| Local changes | none: identical to `include/z5` at that commit |
+| Local changes | `override` added in `generic/sharded_dataset.hxx` (compiler warnings); the next sync drops it |
 
 [this commit](https://github.com/constantinpape/z5/commit/4bb70e99c7bedea0f990133e6a0a0c0494a69d96) · [changes since the 3.0.2 release](https://github.com/constantinpape/z5/compare/3.0.2...4bb70e99c7bedea0f990133e6a0a0c0494a69d96)
 

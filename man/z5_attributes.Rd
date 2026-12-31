@@ -21,3 +21,8 @@ vectors), or a string if \code{json = TRUE}.
 \description{
 Read the attributes of a zarr or n5 group or array
 }
+\examples{
+store <- tempfile(fileext = ".zarr")
+z5_write(1:3, store, "x", attributes = list(units = "um"))
+z5_attributes(store, "x")
+}

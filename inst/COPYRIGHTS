@@ -2,12 +2,16 @@ Rcppz5 bundles the following libraries in inst/include.
 
 z5 (inst/include/z5), https://github.com/constantinpape/z5
   MIT License, Copyright (c) 2017 Constantin Pape
-  Copied from a z5 checkout by tools/sync-z5.sh; inst/include/z5/README.md
-  records the version and the commit.
+  Copied from a z5 checkout by tools/sync-z5.sh; inst/include/README.md
+  records the version and the commit. Modified: `override` added to the
+  member functions of generic/sharded_dataset.hxx that override, to avoid
+  compiler warnings.
 
 JSON for Modern C++ 3.12.0 (inst/include/nlohmann/json.hpp),
 https://github.com/nlohmann/json
   MIT License, Copyright (c) 2013-2025 Niels Lohmann
+  Modified: the `#pragma ... diagnostic ignored` lines are removed, as CRAN
+  does not allow suppressing compiler diagnostics.
 
 The MIT License text:
 

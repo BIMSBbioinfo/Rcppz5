@@ -37,6 +37,9 @@ check_zarr_format <- function(zarr_format) {
 #'   format on the way is an error.
 #' @return `path`, invisibly.
 #' @seealso [z5_write()], [z5_set_attributes()]
+#' @examples
+#' store <- tempfile(fileext = ".zarr")
+#' z5_create_group(store, "images")
 #' @export
 z5_create_group <- function(path, key = "", zarr_format = 2L) {
   check_string(path, "path")
@@ -62,6 +65,11 @@ z5_create_group <- function(path, key = "", zarr_format = 2L) {
 #'   `3.0`). Factors, arrays with `dim` and infinite numbers are refused.
 #' @return `path`, invisibly.
 #' @seealso [z5_attributes()] to read them.
+#' @examples
+#' store <- tempfile(fileext = ".zarr")
+#' z5_create_group(store, "images")
+#' z5_set_attributes(store, "images", list(units = "um", scale = c(1, 0.5)))
+#' z5_attributes(store, "images")
 #' @export
 z5_set_attributes <- function(path, key = "", attributes) {
   check_string(path, "path")

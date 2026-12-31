@@ -28,6 +28,12 @@ there are kept, unless \code{attributes} has one of the same name, which
 replaces it. (Attributes are stored in \code{.zattrs} for zarr v2 and in
 \code{zarr.json} for zarr v3.)
 }
+\examples{
+store <- tempfile(fileext = ".zarr")
+z5_create_group(store, "images")
+z5_set_attributes(store, "images", list(units = "um", scale = c(1, 0.5)))
+z5_attributes(store, "images")
+}
 \seealso{
 \code{\link[=z5_attributes]{z5_attributes()}} to read them.
 }

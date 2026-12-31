@@ -25,6 +25,10 @@ way and the store itself. Groups that exist are left as they are, and a
 plain directory becomes a group. \code{\link[=z5_write]{z5_write()}} creates the groups of its
 arrays, so this is only needed for empty groups or to set attributes.
 }
+\examples{
+store <- tempfile(fileext = ".zarr")
+z5_create_group(store, "images")
+}
 \seealso{
 \code{\link[=z5_write]{z5_write()}}, \code{\link[=z5_set_attributes]{z5_set_attributes()}}
 }
