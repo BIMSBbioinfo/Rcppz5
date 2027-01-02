@@ -1,24 +1,37 @@
 # Rcppz5
 
-Rcppz5 is an R wrapper for the 'z5' C++ library (https://github.com/constantinpape/z5) 
-that reads zarr (v2 and v3) and n5 arrays and attributes, and writes zarr 
-(v2 and v3) arrays, groups and attributes. It also provides a C interface and the
-z5 headers for C/C++ code of other R packages depending on Rcppz5 (`LinkingTo: Rcppz5`).
+Rcppz5 is an R wrapper for the 'z5' C++ library (https://github.com/constantinpape/z5)
+that
+
+* reads zarr (v2 and v3) and n5 arrays and attributes,
+* writes zarr (v2 and v3) arrays, groups and attributes, and
+* provides a C interface and serves the z5 headers for the C/C++ code of other
+  R packages.
 
 ## Install
+
+You can install **Rcppz5** from R-universe:
 
 ```r
 install.packages("Rcppz5", repos = c("https://bimsbbioinfo.r-universe.dev",
                                      "https://cloud.r-project.org"))
 ```
 
-Building from source needs a C++20 compiler and zlib. `configure` adds blosc,
-zstd, lz4, bzip2 and xz when it finds them (via `pkg-config`); on macOS,
-`brew install c-blosc zstd lz4 xz`. Set `RCPPZ5_CODECS="blosc zstd"` to pick
-the optional codecs, or `RCPPZ5_CODECS=none` for zlib only. Chunks that use
-a codec that was not compiled in cannot be read; `z5_codecs()` lists them.
+Building from source needs a C++20 compiler and zlib. blosc, zstd, lz4, bzip2 and xz
+are compiled in when they are found (through `pkg-config`):
+
+* macOS: `brew install pkgconf c-blosc zstd lz4 xz` (bzip2 comes with macOS)
+* Windows: blosc, zstd, lz4 and xz is provided by Rtools.
+* Debian/Ubuntu: `sudo apt install libblosc-dev libzstd-dev liblz4-dev libbz2-dev liblzma-dev`
+
+You can also set `RCPPZ5_CODECS="blosc zstd"` to pick the optional codecs, or 
+`RCPPZ5_CODECS=none` for zlib only. Chunks that use a codec that was not 
+compiled in cannot be read; `z5_codecs()` lists them.
 
 ## Usage in R
+
+Rcppz5 has its own interface to read (Zarr and n5) and write (Zarr only) arrays, 
+groups and attributes from R. 
 
 ```r
 library(Rcppz5)
@@ -26,10 +39,13 @@ z5_write(matrix(rnorm(20), 4), "out.zarr", "x")
 z5_read("out.zarr", "x")
 ```
 
-See [Getting started](vignettes/Rcppz5.Rmd) vignette for more about 
-reading and writing arrays, groups and attributes from R.
-  
-## Usage in C (Rcpp)
+See [Getting started](vignettes/Rcppz5.Rmd) for 
+more information.
+
+## Usage in C and Rcpp
+
+Rcppz5 also provides a C interface and serves the z5 headers for the C/C++ code of other 
+R packages.
 
 ```cpp
 #include <Rcppz5/c_api.h>
@@ -52,18 +68,31 @@ api->read(a, &offset, &count, RCPPZ5_FLOAT64, y, err, sizeof err);
 api->close(a);
 ```
 
-See the vignettes [The C interface](vignettes/c_interface.Rmd) for more about this
-interface and the generated C++ header, [Using the z5 headers](vignettes/z5_interface.Rmd)
-for compiling z5 in your package, and [Additional utilities](vignettes/additional_utilities.Rmd)
-for Rcppz5's C++ helpers.
+See the vignettes
+
+* [Using the Rcppz5 C API in other R packages](vignettes/c_interface.Rmd)
+  for more about the C interface,
+* [Using z5 in other R packages](vignettes/z5_interface.Rmd)
+  for compiling z5 in your package, and
+* [Additional utilities](vignettes/additional_utilities.Rmd)
+  for the generated C++ header `<Rcppz5.h>`, Rcppz5's C++ helpers and reading
+  and writing in pieces.
 
 ## Updating z5
 
-The z5 C++ headers are copied, not referenced, so that a source tarball builds
-on its own and other packages find them through `LinkingTo`. After changing
-z5, copy them again and reinstall:
+The z5 C++ headers are copied from https://github.com/constantinpape/z5, 
+not referenced, so that a source tarball builds on its own and other packages 
+find them through `LinkingTo`. After changing z5, copy them again and reinstall. 
+The copy drops the local changes to the headers listed in `inst/include/README.md`, 
+so apply them again afterwards:
 
 ```sh
 tools/sync-z5.sh            # or: tools/sync-z5.sh /path/to/z5
 R CMD INSTALL .
 ```
+
+## Future work
+
+Rcppz5 works on the local file system: there is no S3 or GCS. Zarr is written in
+version 2 and 3, with numeric, raw and string arrays and without sharding, and n5
+can be read but not written.

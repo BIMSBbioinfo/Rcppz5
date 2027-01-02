@@ -2,3 +2,10 @@ url: http://bioinformatics.mdc-berlin.de/Rcppz5/
 template:
   bootstrap: 5
 
+articles:
+- title: Articles
+  navbar: ~
+  contents:
+  - c_interface
+  - z5_interface
+  - additional_utilities
