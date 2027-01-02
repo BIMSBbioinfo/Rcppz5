@@ -32,7 +32,7 @@ store <- tempfile(fileext = ".zarr")
 z5_write(matrix(1:6, 2), store, "x")
 z5_info(store, "x")
 #> $path
-#> [1] "/tmp/RtmpxqwuRt/file1cb68967082.zarr/x"
+#> [1] "/tmp/Rtmp8uPHMI/file1bc53c764c3c.zarr/x"
 #> 
 #> $format
 #> [1] "zarr"

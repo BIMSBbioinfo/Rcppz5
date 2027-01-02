@@ -1,18 +1,24 @@
-# The C interface
+# Using Rcppz5's C API in other R packages
 
-`<Rcppz5/c_api.h>` lets other packages read and write zarr arrays from
-their own C or C++ code with the z5 that is compiled into Rcppz5. It is
-plain C and takes no R objects, so a package that includes it needs no
-C++20, no z5 and no codec libraries. This vignette writes and reads a
-small store, as
+Rcppz5 includes a dedicated C API, `<Rcppz5/c_api.h>`, which lets other
+R packages read and write zarr arrays from their own C or C++ code with
+the z5 that is compiled into Rcppz5.
+
+It is plain C and takes no R objects, so R packages that depend on
+Rcppz5 and use its C API can compile with any C++ version, and do not
+need to compile z5 or the codec libraries.
+
+This vignette writes and reads a small store similar to how
 [`vignette("Rcppz5")`](http://bioinformatics.mdc-berlin.de/Rcppz5/articles/Rcppz5.md)
-does from R. The snippets are parts of one C++ function.
+does from R.
+
+## Load the interface
+
+The R packages that depend on Rcppz5 should be linking to it too:
 
     # DESCRIPTION
     LinkingTo: Rcppz5      # or a copy of the header in your package
     Suggests: Rcppz5       # or Imports
-
-## Load the interface
 
 The functions are looked up at run time, so Rcppz5 has to be loaded
 first, e.g. with
@@ -129,33 +135,3 @@ everything written to it. `remove_array()` deletes an array. Reading in
 small pieces and writing arrays whose length is not known in advance are
 in
 [`vignette("additional_utilities")`](http://bioinformatics.mdc-berlin.de/Rcppz5/articles/additional_utilities.md).
-
-## Call the R functions from C++
-
-`<Rcppz5.h>` gives
-[`Rcppz5::z5_read()`](http://bioinformatics.mdc-berlin.de/Rcppz5/reference/z5_read.md),
-[`z5_info()`](http://bioinformatics.mdc-berlin.de/Rcppz5/reference/z5_info.md),
-[`z5_attributes()`](http://bioinformatics.mdc-berlin.de/Rcppz5/reference/z5_attributes.md)
-and
-[`z5_codecs()`](http://bioinformatics.mdc-berlin.de/Rcppz5/reference/z5_codecs.md)
-in C++. It needs no C++20 or codec libraries either:
-
-    # DESCRIPTION
-    Imports: Rcpp, Rcppz5
-    LinkingTo: Rcpp, Rcppz5
-
-``` cpp
-#include <Rcppz5.h>
-
-// [[Rcpp::export]]
-double first_channel_mean(std::string store, std::string key) {
-    Rcpp::List info = Rcppz5::z5_info(store, key);
-    Rcpp::NumericVector shape = info["shape"];
-    Rcpp::NumericVector start = {1, 1, 1}, count = {1, shape[1], shape[2]};
-    Rcpp::NumericVector x = Rcppz5::z5_read(store, key, start, count);
-    return Rcpp::mean(x);
-}
-```
-
-The functions take the same arguments as in R, so `start` is 1-based
-here too. Rcppz5 is loaded on the first call.

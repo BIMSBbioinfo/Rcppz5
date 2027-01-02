@@ -1,14 +1,8 @@
 # Getting started with Rcppz5
 
-Rcppz5 reads zarr (v2 and v3) and n5 arrays, and writes zarr (v2 and v3)
-arrays, groups and attributes, on the local file system. It uses the
-header-only [z5](https://github.com/constantinpape/z5) C++ library. This
-vignette shows how to read and write arrays from R;
-[`vignette("c_interface")`](http://bioinformatics.mdc-berlin.de/Rcppz5/articles/c_interface.md),
-[`vignette("z5_interface")`](http://bioinformatics.mdc-berlin.de/Rcppz5/articles/z5_interface.md)
-and
-[`vignette("additional_utilities")`](http://bioinformatics.mdc-berlin.de/Rcppz5/articles/additional_utilities.md)
-are for packages that want to do it from their own C or C++ code.
+Rcppz5 uses the header-only [z5](https://github.com/constantinpape/z5)
+C++ library, and reads zarr (v2 and v3) and n5 arrays, and writes zarr
+(v2 and v3) arrays, groups and attributes, on the local file system.
 
 ``` r
 
@@ -213,9 +207,3 @@ dropped <- z5_drop_consolidated(store)
 dropped   # FALSE: this store has none
 #> [1] FALSE
 ```
-
-## What it does not do
-
-Rcppz5 works on the local file system: there is no S3 or GCS. Zarr is
-written in version 2 and 3, with numeric, raw and string arrays and
-without sharding, and n5 can be read but not written.

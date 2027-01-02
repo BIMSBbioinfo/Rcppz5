@@ -33,9 +33,9 @@
 <li class="active nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><a class="dropdown-item" href="../articles/additional_utilities.html">Additional utilities</a></li>
-    <li><a class="dropdown-item" href="../articles/c_interface.html">The C interface</a></li>
-    <li><a class="dropdown-item" href="../articles/z5_interface.html">Using the z5 headers</a></li>
+<li><a class="dropdown-item" href="../articles/c_interface.html">Using Rcppz5's C API in other R packages</a></li>
+    <li><a class="dropdown-item" href="../articles/z5_interface.html">Using z5 (C++) in other R packages</a></li>
+    <li><a class="dropdown-item" href="../articles/additional_utilities.html">Additional utilities</a></li>
   </ul>
 </li>
       </ul>
@@ -65,71 +65,150 @@
 
     
     
-<p>This vignette shows reading and writing large arrays in pieces
-through your own buffers, and the C++ helpers that Rcppz5 is built
-on.</p>
+<p>This vignette shows:</p>
+<ul>
+<li>calling Rcppz5’s R functions from C++,</li>
+<li>the C++ helpers that Rcppz5 is built on, and</li>
+<li>reading and writing large arrays in pieces with the C
+interface.</li>
+</ul>
 <div class="section level2">
-<h2 id="read-in-small-pieces">Read in small pieces<a class="anchor" aria-label="anchor" href="#read-in-small-pieces"></a>
+<h2 id="call-the-r-functions-from-c">Call the R functions from C++<a class="anchor" aria-label="anchor" href="#call-the-r-functions-from-c"></a>
 </h2>
-<p>A streaming reader, such as a matrix that is read row by row, asks
-for much less than a chunk at a time. With the C interface, a read of
-less than one chunk from a 1D array goes through the last chunk the
-handle decoded, so a loop over small pieces decodes each chunk once
-instead of once per piece:</p>
-<div class="sourceCode" id="cb1"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a>Rcppz5_array <span class="op">*</span>a <span class="op">=</span> api<span class="op">-&gt;</span>open<span class="op">(</span><span class="st">"example.zarr"</span><span class="op">,</span> <span class="st">"counts"</span><span class="op">,</span> err<span class="op">,</span> <span class="kw">sizeof</span> err<span class="op">);</span></span>
-<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a><span class="dt">uint64_t</span> n<span class="op">;</span></span>
-<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a>api<span class="op">-&gt;</span>shape<span class="op">(</span>a<span class="op">,</span> <span class="op">&amp;</span>n<span class="op">,</span> <span class="dv">1</span><span class="op">);</span></span>
-<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a><span class="bu">std::</span>vector<span class="op">&lt;</span><span class="dt">uint32_t</span><span class="op">&gt;</span> buf<span class="op">(</span><span class="dv">16384</span><span class="op">);</span></span>
-<span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span><span class="dt">uint64_t</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> n<span class="op">;</span> i <span class="op">+=</span> buf<span class="op">.</span>size<span class="op">())</span> <span class="op">{</span></span>
-<span id="cb1-6"><a href="#cb1-6" tabindex="-1"></a>    <span class="dt">uint64_t</span> k <span class="op">=</span> <span class="bu">std::</span>min<span class="op">&lt;</span><span class="dt">uint64_t</span><span class="op">&gt;(</span>buf<span class="op">.</span>size<span class="op">(),</span> n <span class="op">-</span> i<span class="op">);</span></span>
-<span id="cb1-7"><a href="#cb1-7" tabindex="-1"></a>    api<span class="op">-&gt;</span>read<span class="op">(</span>a<span class="op">,</span> <span class="op">&amp;</span>i<span class="op">,</span> <span class="op">&amp;</span>k<span class="op">,</span> RCPPZ5_UINT32<span class="op">,</span> buf<span class="op">.</span>data<span class="op">(),</span> err<span class="op">,</span> <span class="kw">sizeof</span> err<span class="op">);</span></span>
-<span id="cb1-8"><a href="#cb1-8" tabindex="-1"></a>    <span class="co">// use buf[0, k)</span></span>
-<span id="cb1-9"><a href="#cb1-9" tabindex="-1"></a><span class="op">}</span></span>
-<span id="cb1-10"><a href="#cb1-10" tabindex="-1"></a>api<span class="op">-&gt;</span>close<span class="op">(</span>a<span class="op">);</span></span></code></pre></div>
-<p>The handle keeps chunks of up to 256 MB this way. It is for one
-thread: open one per thread to read in parallel.</p>
-</div>
-<div class="section level2">
-<h2 id="write-arrays-whose-length-is-not-known-in-advance">Write arrays whose length is not known in advance<a class="anchor" aria-label="anchor" href="#write-arrays-whose-length-is-not-known-in-advance"></a>
-</h2>
-<p>The writer of the C interface takes the values in pieces of any
-length, as they are produced, and cuts them into chunks:</p>
-<div class="sourceCode" id="cb2"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a>Rcppz5_writer <span class="op">*</span>w <span class="op">=</span> api<span class="op">-&gt;</span>create_writer<span class="op">(</span><span class="st">"out.zarr"</span><span class="op">,</span> <span class="st">"X/data"</span><span class="op">,</span> RCPPZ5_FLOAT32<span class="op">,</span></span>
-<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a>                                      <span class="dv">262144</span><span class="op">,</span> <span class="op">&amp;</span>opt<span class="op">,</span> err<span class="op">,</span> <span class="kw">sizeof</span> err<span class="op">);</span>   <span class="co">// chunk of 2^18 elements</span></span>
-<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span><span class="at">const</span> <span class="bu">std::</span>vector<span class="op">&lt;</span><span class="dt">double</span><span class="op">&gt;</span> <span class="op">&amp;</span>piece <span class="op">:</span> pieces<span class="op">)</span>     <span class="co">// whatever is produced, any length</span></span>
-<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a>    api<span class="op">-&gt;</span>append<span class="op">(</span>w<span class="op">,</span> RCPPZ5_FLOAT64<span class="op">,</span> piece<span class="op">.</span>data<span class="op">(),</span> piece<span class="op">.</span>size<span class="op">(),</span> err<span class="op">,</span> <span class="kw">sizeof</span> err<span class="op">);</span></span>
-<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a>api<span class="op">-&gt;</span>finalize<span class="op">(</span>w<span class="op">,</span> err<span class="op">,</span> <span class="kw">sizeof</span> err<span class="op">);</span>                  <span class="co">// writes the last chunk and the shape</span></span>
-<span id="cb2-6"><a href="#cb2-6" tabindex="-1"></a>api<span class="op">-&gt;</span>close_writer<span class="op">(</span>w<span class="op">);</span></span></code></pre></div>
-<p>Until <code>finalize()</code> the array on disk has shape 0, so a
-write that is stopped half way leaves an empty array, not a short one
-that looks complete; delete it with <code>api-&gt;remove_array()</code>.
-A failed <code><a href="https://rdrr.io/r/base/append.html" class="external-link">append()</a></code> leaves the writer usable with the pieces
-before it, and <code>writer_size()</code> says how many elements it has
-taken.</p>
-</div>
-<div class="section level2">
-<h2 id="buffers-that-are-not-row-major">Buffers that are not row-major<a class="anchor" aria-label="anchor" href="#buffers-that-are-not-row-major"></a>
-</h2>
-<p>z5 reads into and writes from an <code>ArrayView</code>: a pointer, a
-shape and the stride of each dimension, in elements.
-<code>cOrderStrides(shape)</code> gives row-major strides; any other
-layout works too. An R matrix <code>x</code> is column-major:</p>
-<div class="sourceCode" id="cb3"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a><span class="at">const</span> <span class="bu">std::</span>size_t nrow <span class="op">=</span> x<span class="op">.</span>nrow<span class="op">(),</span> ncol <span class="op">=</span> x<span class="op">.</span>ncol<span class="op">();</span></span>
-<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a>z5<span class="op">::</span>multiarray<span class="op">::</span>ConstArrayView<span class="op">&lt;</span><span class="dt">double</span><span class="op">&gt;</span> in<span class="op">(</span>REAL<span class="op">(</span>x<span class="op">),</span> <span class="op">{</span>nrow<span class="op">,</span> ncol<span class="op">},</span> <span class="op">{</span><span class="dv">1</span><span class="op">,</span> nrow<span class="op">});</span></span></code></pre></div>
+<p><code>&lt;Rcppz5.h&gt;</code> serves <code><a href="../reference/z5_read.html">Rcppz5::z5_read()</a></code>,
+<code><a href="../reference/z5_info.html">z5_info()</a></code>, <code><a href="../reference/z5_attributes.html">z5_attributes()</a></code> and
+<code><a href="../reference/z5_codecs.html">z5_codecs()</a></code> in C++. Like the C interface, it does not need
+C++20 or the codec libraries:</p>
+<pre><code># DESCRIPTION
+Imports: Rcpp, Rcppz5
+LinkingTo: Rcpp, Rcppz5</code></pre>
+<div class="sourceCode" id="cb2"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;Rcppz5.h&gt;</span></span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a></span>
+<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a><span class="co">// [[Rcpp::export]]</span></span>
+<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a><span class="dt">double</span> first_channel_mean<span class="op">(</span><span class="bu">std::</span>string store<span class="op">,</span> <span class="bu">std::</span>string key<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a>    Rcpp<span class="op">::</span>List info <span class="op">=</span> Rcppz5<span class="op">::</span>z5_info<span class="op">(</span>store<span class="op">,</span> key<span class="op">);</span></span>
+<span id="cb2-6"><a href="#cb2-6" tabindex="-1"></a>    Rcpp<span class="op">::</span>NumericVector shape <span class="op">=</span> info<span class="op">[</span><span class="st">"shape"</span><span class="op">];</span></span>
+<span id="cb2-7"><a href="#cb2-7" tabindex="-1"></a>    Rcpp<span class="op">::</span>NumericVector start <span class="op">=</span> <span class="op">{</span><span class="dv">1</span><span class="op">,</span> <span class="dv">1</span><span class="op">,</span> <span class="dv">1</span><span class="op">},</span> count <span class="op">=</span> <span class="op">{</span><span class="dv">1</span><span class="op">,</span> shape<span class="op">[</span><span class="dv">1</span><span class="op">],</span> shape<span class="op">[</span><span class="dv">2</span><span class="op">]};</span></span>
+<span id="cb2-8"><a href="#cb2-8" tabindex="-1"></a>    Rcpp<span class="op">::</span>NumericVector x <span class="op">=</span> Rcppz5<span class="op">::</span>z5_read<span class="op">(</span>store<span class="op">,</span> key<span class="op">,</span> start<span class="op">,</span> count<span class="op">);</span></span>
+<span id="cb2-9"><a href="#cb2-9" tabindex="-1"></a>    <span class="cf">return</span> Rcpp<span class="op">::</span>mean<span class="op">(</span>x<span class="op">);</span></span>
+<span id="cb2-10"><a href="#cb2-10" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>The functions take the same arguments as in R, so <code>start</code>
+is 1-based here too. Rcppz5 is loaded on the first call.</p>
 </div>
 <div class="section level2">
 <h2 id="rcppz5s-c-helpers">Rcppz5’s C++ helpers<a class="anchor" aria-label="anchor" href="#rcppz5s-c-helpers"></a>
 </h2>
 <p>Rcppz5’s R functions and its C interface are built on a few C++
-helpers around z5, which other packages can use too:
-<code>&lt;Rcppz5/read.hpp&gt;</code>,
-<code>&lt;Rcppz5/buffer.hpp&gt;</code> and
-<code>&lt;Rcppz5/write.hpp&gt;</code> (which includes the other two).
-They compile z5 into the package that includes them, so it needs the
+helpers around z5, which other packages can use too:</p>
+<ul>
+<li><code>&lt;Rcppz5/read.hpp&gt;</code></li>
+<li><code>&lt;Rcppz5/buffer.hpp&gt;</code></li>
+<li>
+<code>&lt;Rcppz5/write.hpp&gt;</code> (includes the other two)</li>
+</ul>
+<p>They compile z5 into the package that includes them, so it needs the
 setup of <code><a href="../articles/z5_interface.html">vignette("z5_interface")</a></code>: C++20 and Rcppz5’s flags
-in <code>src/Makevars</code>. Everything is in the namespace
-<code>Rcppz5</code>, indices are 0-based, and errors are C++ exceptions,
-which Rcpp turns into R errors.</p>
+in <code>src/Makevars</code>.</p>
+<p>Everything is in the namespace <code>Rcppz5</code>, indices are
+0-based, and errors are C++ exceptions, which Rcpp turns into R
+errors.</p>
+<div class="section level3">
+<h3 id="read-into-r-objects">Read into R objects<a class="anchor" aria-label="anchor" href="#read-into-r-objects"></a>
+</h3>
+<div class="sourceCode" id="cb3"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;Rcppz5/read.hpp&gt;</span></span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a></span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a><span class="co">// [[Rcpp::export]]</span></span>
+<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a>SEXP read_block<span class="op">(</span><span class="bu">std::</span>string path<span class="op">,</span> <span class="bu">std::</span>string key<span class="op">,</span></span>
+<span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a>                <span class="bu">std::</span>vector<span class="op">&lt;</span><span class="dt">double</span><span class="op">&gt;</span> offset<span class="op">,</span> <span class="bu">std::</span>vector<span class="op">&lt;</span><span class="dt">double</span><span class="op">&gt;</span> count<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb3-6"><a href="#cb3-6" tabindex="-1"></a>    <span class="kw">auto</span> ds <span class="op">=</span> Rcppz5<span class="op">::</span>open_dataset<span class="op">(</span>path<span class="op">,</span> key<span class="op">);</span>   <span class="co">// std::unique_ptr&lt;z5::Dataset&gt;</span></span>
+<span id="cb3-7"><a href="#cb3-7" tabindex="-1"></a>    <span class="cf">return</span> Rcppz5<span class="op">::</span>read_array<span class="op">(*</span>ds<span class="op">,</span> Rcppz5<span class="op">::</span>Shape<span class="op">(</span>offset<span class="op">.</span>begin<span class="op">(),</span> offset<span class="op">.</span>end<span class="op">()),</span></span>
+<span id="cb3-8"><a href="#cb3-8" tabindex="-1"></a>                              Rcppz5<span class="op">::</span>Shape<span class="op">(</span>count<span class="op">.</span>begin<span class="op">(),</span> count<span class="op">.</span>end<span class="op">()));</span></span>
+<span id="cb3-9"><a href="#cb3-9" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb3-10"><a href="#cb3-10" tabindex="-1"></a></span>
+<span id="cb3-11"><a href="#cb3-11" tabindex="-1"></a><span class="co">// [[Rcpp::export]]</span></span>
+<span id="cb3-12"><a href="#cb3-12" tabindex="-1"></a>SEXP read_attrs<span class="op">(</span><span class="bu">std::</span>string path<span class="op">,</span> <span class="bu">std::</span>string key<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb3-13"><a href="#cb3-13" tabindex="-1"></a>    <span class="cf">return</span> Rcppz5<span class="op">::</span>json_to_r<span class="op">(</span>Rcppz5<span class="op">::</span>read_attributes<span class="op">(</span>path<span class="op">,</span> key<span class="op">));</span></span>
+<span id="cb3-14"><a href="#cb3-14" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>The R objects keep zarr’s index order and get the R types of
+<code><a href="../reference/z5_read.html">z5_read()</a></code>.</p>
+</div>
+<div class="section level3">
+<h3 id="read-into-your-own-buffer">Read into your own buffer<a class="anchor" aria-label="anchor" href="#read-into-your-own-buffer"></a>
+</h3>
+<p><code>ArrayHandle</code> is what the C interface reads with, so it
+has the same conversions and the same chunk cache, as described in <a href="#read-in-small-pieces">Read in small pieces</a> below, but in C++
+and with exceptions:</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;Rcppz5/buffer.hpp&gt;</span></span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a></span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a><span class="co">// [[Rcpp::export]]</span></span>
+<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a><span class="dt">double</span> stream_sum<span class="op">(</span><span class="bu">std::</span>string path<span class="op">,</span> <span class="bu">std::</span>string key<span class="op">,</span> <span class="dt">double</span> piece<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a>    Rcppz5<span class="op">::</span>ArrayHandle a<span class="op">(</span>path<span class="op">,</span> key<span class="op">);</span></span>
+<span id="cb4-6"><a href="#cb4-6" tabindex="-1"></a>    <span class="at">const</span> <span class="dt">uint64_t</span> n <span class="op">=</span> a<span class="op">.</span>shape<span class="op">()[</span><span class="dv">0</span><span class="op">],</span> p <span class="op">=</span> piece<span class="op">;</span></span>
+<span id="cb4-7"><a href="#cb4-7" tabindex="-1"></a>    <span class="bu">std::</span>vector<span class="op">&lt;</span><span class="dt">double</span><span class="op">&gt;</span> buf<span class="op">(</span>p<span class="op">);</span></span>
+<span id="cb4-8"><a href="#cb4-8" tabindex="-1"></a>    <span class="dt">double</span> sum <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb4-9"><a href="#cb4-9" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">uint64_t</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> n<span class="op">;</span> i <span class="op">+=</span> p<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb4-10"><a href="#cb4-10" tabindex="-1"></a>        <span class="at">const</span> <span class="dt">uint64_t</span> k <span class="op">=</span> <span class="bu">std::</span>min<span class="op">(</span>p<span class="op">,</span> n <span class="op">-</span> i<span class="op">);</span></span>
+<span id="cb4-11"><a href="#cb4-11" tabindex="-1"></a>        a<span class="op">.</span>read<span class="op">(</span>Rcppz5<span class="op">::</span>Shape<span class="op">{</span>i<span class="op">},</span> Rcppz5<span class="op">::</span>Shape<span class="op">{</span>k<span class="op">},</span> RCPPZ5_FLOAT64<span class="op">,</span> buf<span class="op">.</span>data<span class="op">());</span></span>
+<span id="cb4-12"><a href="#cb4-12" tabindex="-1"></a>        <span class="cf">for</span> <span class="op">(</span><span class="dt">uint64_t</span> j <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> j <span class="op">&lt;</span> k<span class="op">;</span> <span class="op">++</span>j<span class="op">)</span> sum <span class="op">+=</span> buf<span class="op">[</span>j<span class="op">];</span></span>
+<span id="cb4-13"><a href="#cb4-13" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb4-14"><a href="#cb4-14" tabindex="-1"></a>    <span class="cf">return</span> sum<span class="op">;</span></span>
+<span id="cb4-15"><a href="#cb4-15" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+</div>
+<div class="section level3">
+<h3 id="write">Write<a class="anchor" aria-label="anchor" href="#write"></a>
+</h3>
+<div class="sourceCode" id="cb5"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;Rcppz5/write.hpp&gt;</span></span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a></span>
+<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a><span class="co">// [[Rcpp::export]]</span></span>
+<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a><span class="dt">void</span> write_example<span class="op">(</span><span class="bu">std::</span>string path<span class="op">,</span> Rcpp<span class="op">::</span>List attributes<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a>    Rcppz5<span class="op">::</span>WriteOptions opt<span class="op">;</span>          <span class="co">// zarr v2 with zlib by default</span></span>
+<span id="cb5-6"><a href="#cb5-6" tabindex="-1"></a>    opt<span class="op">.</span>zarr_format <span class="op">=</span> <span class="dv">3</span><span class="op">;</span></span>
+<span id="cb5-7"><a href="#cb5-7" tabindex="-1"></a>    opt<span class="op">.</span>codec <span class="op">=</span> <span class="st">"zstd"</span><span class="op">;</span></span>
+<span id="cb5-8"><a href="#cb5-8" tabindex="-1"></a></span>
+<span id="cb5-9"><a href="#cb5-9" tabindex="-1"></a>    <span class="co">// an array of known shape, written by region: rows 2-3 of a 4 x 5 array</span></span>
+<span id="cb5-10"><a href="#cb5-10" tabindex="-1"></a>    <span class="kw">auto</span> ds <span class="op">=</span> Rcppz5<span class="op">::</span>create_dataset<span class="op">(</span>path<span class="op">,</span> <span class="st">"m"</span><span class="op">,</span> <span class="st">"float32"</span><span class="op">,</span> <span class="op">{</span><span class="dv">4</span><span class="op">,</span> <span class="dv">5</span><span class="op">},</span> <span class="op">{</span><span class="dv">2</span><span class="op">,</span> <span class="dv">5</span><span class="op">},</span> opt<span class="op">);</span></span>
+<span id="cb5-11"><a href="#cb5-11" tabindex="-1"></a>    <span class="bu">std::</span>vector<span class="op">&lt;</span><span class="dt">double</span><span class="op">&gt;</span> block<span class="op">(</span><span class="dv">10</span><span class="op">,</span> <span class="fl">1.5</span><span class="op">);</span>                       <span class="co">// 2 x 5, row-major</span></span>
+<span id="cb5-12"><a href="#cb5-12" tabindex="-1"></a>    Rcppz5<span class="op">::</span>write_region<span class="op">(*</span>ds<span class="op">,</span> <span class="op">{</span><span class="dv">2</span><span class="op">,</span> <span class="dv">0</span><span class="op">},</span> <span class="op">{</span><span class="dv">2</span><span class="op">,</span> <span class="dv">5</span><span class="op">},</span> <span class="op">{</span><span class="dv">5</span><span class="op">,</span> <span class="dv">1</span><span class="op">},</span> RCPPZ5_FLOAT64<span class="op">,</span> block<span class="op">.</span>data<span class="op">());</span></span>
+<span id="cb5-13"><a href="#cb5-13" tabindex="-1"></a></span>
+<span id="cb5-14"><a href="#cb5-14" tabindex="-1"></a>    <span class="co">// a 1D array whose length is not known in advance</span></span>
+<span id="cb5-15"><a href="#cb5-15" tabindex="-1"></a>    <span class="kw">auto</span> w <span class="op">=</span> Rcppz5<span class="op">::</span>create_append_writer<span class="op">(</span>path<span class="op">,</span> <span class="st">"v"</span><span class="op">,</span> RCPPZ5_INT32<span class="op">,</span> <span class="dv">0</span><span class="op">,</span> opt<span class="op">);</span></span>
+<span id="cb5-16"><a href="#cb5-16" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> piece <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> piece <span class="op">&lt;</span> <span class="dv">3</span><span class="op">;</span> <span class="op">++</span>piece<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb5-17"><a href="#cb5-17" tabindex="-1"></a>        <span class="bu">std::</span>vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;</span> values<span class="op">(</span><span class="dv">1000</span><span class="op">,</span> piece<span class="op">);</span></span>
+<span id="cb5-18"><a href="#cb5-18" tabindex="-1"></a>        w<span class="op">-&gt;</span>append<span class="op">(</span>RCPPZ5_INT32<span class="op">,</span> values<span class="op">.</span>data<span class="op">(),</span> values<span class="op">.</span>size<span class="op">());</span></span>
+<span id="cb5-19"><a href="#cb5-19" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb5-20"><a href="#cb5-20" tabindex="-1"></a>    w<span class="op">-&gt;</span>finalize<span class="op">();</span></span>
+<span id="cb5-21"><a href="#cb5-21" tabindex="-1"></a></span>
+<span id="cb5-22"><a href="#cb5-22" tabindex="-1"></a>    Rcppz5<span class="op">::</span>write_strings<span class="op">(</span>path<span class="op">,</span> <span class="st">"names"</span><span class="op">,</span> <span class="op">{</span><span class="st">"a"</span><span class="op">,</span> <span class="st">"b"</span><span class="op">,</span> <span class="st">"c"</span><span class="op">},</span> <span class="dv">0</span><span class="op">,</span> opt<span class="op">);</span></span>
+<span id="cb5-23"><a href="#cb5-23" tabindex="-1"></a>    Rcppz5<span class="op">::</span>write_attributes<span class="op">(</span>path<span class="op">,</span> <span class="st">"m"</span><span class="op">,</span> Rcppz5<span class="op">::</span>r_to_json<span class="op">(</span>attributes<span class="op">));</span></span>
+<span id="cb5-24"><a href="#cb5-24" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Values are converted to the stored type with checks, as
+<code><a href="../reference/z5_write.html">z5_write()</a></code> does: integer to integer must fit, float to
+integer only for whole numbers, and nothing is truncated or wrapped.
+<code>WriteOptions</code> also sets the codec level, the blosc
+compressor and shuffle, the fill value and, for zarr v3, the dimension
+names.</p>
+<p>The append writer is the one behind the writer of the C interface, so
+its array has shape 0 until <code>finalize()</code>, as described in <a href="#write-arrays-whose-length-is-not-known-in-advance">Write arrays
+whose length is not known in advance</a> below.</p>
+</div>
+<div class="section level3">
+<h3 id="buffers-that-are-not-row-major">Buffers that are not row-major<a class="anchor" aria-label="anchor" href="#buffers-that-are-not-row-major"></a>
+</h3>
+<p><code>write_region()</code> takes the stride of each dimension of
+your buffer, in elements, so the buffer can have any layout:
+<code>{5, 1}</code> above is row-major for a 2 x 5 block. z5’s own
+<code>ArrayView</code> takes strides the same way, and
+<code>cOrderStrides(shape)</code> gives row-major ones. An R matrix
+<code>x</code> is column-major:</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a><span class="at">const</span> <span class="bu">std::</span>size_t nrow <span class="op">=</span> x<span class="op">.</span>nrow<span class="op">(),</span> ncol <span class="op">=</span> x<span class="op">.</span>ncol<span class="op">();</span></span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a>Rcppz5<span class="op">::</span>write_region<span class="op">(*</span>ds<span class="op">,</span> <span class="op">{</span><span class="dv">0</span><span class="op">,</span> <span class="dv">0</span><span class="op">},</span> <span class="op">{</span>nrow<span class="op">,</span> ncol<span class="op">},</span> <span class="op">{</span><span class="dv">1</span><span class="op">,</span> nrow<span class="op">},</span> RCPPZ5_FLOAT64<span class="op">,</span> REAL<span class="op">(</span>x<span class="op">));</span></span>
+<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a>z5<span class="op">::</span>multiarray<span class="op">::</span>ConstArrayView<span class="op">&lt;</span><span class="dt">double</span><span class="op">&gt;</span> in<span class="op">(</span>REAL<span class="op">(</span>x<span class="op">),</span> <span class="op">{</span>nrow<span class="op">,</span> ncol<span class="op">},</span> <span class="op">{</span><span class="dv">1</span><span class="op">,</span> nrow<span class="op">});</span>   <span class="co">// with z5</span></span></code></pre></div>
+<p><code>ArrayHandle</code> and the C interface read into row-major
+buffers only.</p>
+</div>
+<div class="section level3">
+<h3 id="api">API<a class="anchor" aria-label="anchor" href="#api"></a>
+</h3>
 <table class="table">
 <colgroup>
 <col width="33%">
@@ -139,7 +218,7 @@ which Rcpp turns into R errors.</p>
 <thead><tr class="header">
 <th>Header</th>
 <th>Helper</th>
-<th>What it does</th>
+<th>Description</th>
 </tr></thead>
 <tbody>
 <tr class="odd">
@@ -225,82 +304,52 @@ ask for</td>
 </tr>
 </tbody>
 </table>
+</div>
+</div>
+<div class="section level2">
+<h2 id="read-and-write-in-pieces-with-the-c-interface">Read and write in pieces with the C interface<a class="anchor" aria-label="anchor" href="#read-and-write-in-pieces-with-the-c-interface"></a>
+</h2>
+<p>The snippets use <code>api</code>, <code>err</code> and
+<code>opt</code> from <code><a href="../articles/c_interface.html">vignette("c_interface")</a></code>.</p>
 <div class="section level3">
-<h3 id="read-into-r-objects">Read into R objects<a class="anchor" aria-label="anchor" href="#read-into-r-objects"></a>
+<h3 id="read-in-small-pieces">Read in small pieces<a class="anchor" aria-label="anchor" href="#read-in-small-pieces"></a>
 </h3>
-<div class="sourceCode" id="cb4"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;Rcppz5/read.hpp&gt;</span></span>
-<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a></span>
-<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a><span class="co">// [[Rcpp::export]]</span></span>
-<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a>SEXP read_block<span class="op">(</span><span class="bu">std::</span>string path<span class="op">,</span> <span class="bu">std::</span>string key<span class="op">,</span></span>
-<span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a>                <span class="bu">std::</span>vector<span class="op">&lt;</span><span class="dt">double</span><span class="op">&gt;</span> offset<span class="op">,</span> <span class="bu">std::</span>vector<span class="op">&lt;</span><span class="dt">double</span><span class="op">&gt;</span> count<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb4-6"><a href="#cb4-6" tabindex="-1"></a>    <span class="kw">auto</span> ds <span class="op">=</span> Rcppz5<span class="op">::</span>open_dataset<span class="op">(</span>path<span class="op">,</span> key<span class="op">);</span>   <span class="co">// std::unique_ptr&lt;z5::Dataset&gt;</span></span>
-<span id="cb4-7"><a href="#cb4-7" tabindex="-1"></a>    <span class="cf">return</span> Rcppz5<span class="op">::</span>read_array<span class="op">(*</span>ds<span class="op">,</span> Rcppz5<span class="op">::</span>Shape<span class="op">(</span>offset<span class="op">.</span>begin<span class="op">(),</span> offset<span class="op">.</span>end<span class="op">()),</span></span>
-<span id="cb4-8"><a href="#cb4-8" tabindex="-1"></a>                              Rcppz5<span class="op">::</span>Shape<span class="op">(</span>count<span class="op">.</span>begin<span class="op">(),</span> count<span class="op">.</span>end<span class="op">()));</span></span>
-<span id="cb4-9"><a href="#cb4-9" tabindex="-1"></a><span class="op">}</span></span>
-<span id="cb4-10"><a href="#cb4-10" tabindex="-1"></a></span>
-<span id="cb4-11"><a href="#cb4-11" tabindex="-1"></a><span class="co">// [[Rcpp::export]]</span></span>
-<span id="cb4-12"><a href="#cb4-12" tabindex="-1"></a>SEXP read_attrs<span class="op">(</span><span class="bu">std::</span>string path<span class="op">,</span> <span class="bu">std::</span>string key<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb4-13"><a href="#cb4-13" tabindex="-1"></a>    <span class="cf">return</span> Rcppz5<span class="op">::</span>json_to_r<span class="op">(</span>Rcppz5<span class="op">::</span>read_attributes<span class="op">(</span>path<span class="op">,</span> key<span class="op">));</span></span>
-<span id="cb4-14"><a href="#cb4-14" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
-<p>The R objects keep zarr’s index order and get the R types of
-<code><a href="../reference/z5_read.html">z5_read()</a></code>.</p>
+<p>A streaming reader, such as a matrix that is read row by row, asks
+for much less than a chunk at a time. With the C interface, a read of
+less than one chunk from a 1D array goes through the last chunk the
+handle decoded, so a loop over small pieces decodes each chunk once
+instead of once per piece:</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a>Rcppz5_array <span class="op">*</span>a <span class="op">=</span> api<span class="op">-&gt;</span>open<span class="op">(</span><span class="st">"example.zarr"</span><span class="op">,</span> <span class="st">"counts"</span><span class="op">,</span> err<span class="op">,</span> <span class="kw">sizeof</span> err<span class="op">);</span></span>
+<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a><span class="dt">uint64_t</span> n<span class="op">;</span></span>
+<span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a>api<span class="op">-&gt;</span>shape<span class="op">(</span>a<span class="op">,</span> <span class="op">&amp;</span>n<span class="op">,</span> <span class="dv">1</span><span class="op">);</span></span>
+<span id="cb7-4"><a href="#cb7-4" tabindex="-1"></a><span class="bu">std::</span>vector<span class="op">&lt;</span><span class="dt">uint32_t</span><span class="op">&gt;</span> buf<span class="op">(</span><span class="dv">16384</span><span class="op">);</span></span>
+<span id="cb7-5"><a href="#cb7-5" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span><span class="dt">uint64_t</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> n<span class="op">;</span> i <span class="op">+=</span> buf<span class="op">.</span>size<span class="op">())</span> <span class="op">{</span></span>
+<span id="cb7-6"><a href="#cb7-6" tabindex="-1"></a>    <span class="dt">uint64_t</span> k <span class="op">=</span> <span class="bu">std::</span>min<span class="op">&lt;</span><span class="dt">uint64_t</span><span class="op">&gt;(</span>buf<span class="op">.</span>size<span class="op">(),</span> n <span class="op">-</span> i<span class="op">);</span></span>
+<span id="cb7-7"><a href="#cb7-7" tabindex="-1"></a>    api<span class="op">-&gt;</span>read<span class="op">(</span>a<span class="op">,</span> <span class="op">&amp;</span>i<span class="op">,</span> <span class="op">&amp;</span>k<span class="op">,</span> RCPPZ5_UINT32<span class="op">,</span> buf<span class="op">.</span>data<span class="op">(),</span> err<span class="op">,</span> <span class="kw">sizeof</span> err<span class="op">);</span></span>
+<span id="cb7-8"><a href="#cb7-8" tabindex="-1"></a>    <span class="co">// use buf[0, k)</span></span>
+<span id="cb7-9"><a href="#cb7-9" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb7-10"><a href="#cb7-10" tabindex="-1"></a>api<span class="op">-&gt;</span>close<span class="op">(</span>a<span class="op">);</span></span></code></pre></div>
+<p>The handle keeps chunks of up to 256 MB this way. It is for one
+thread: open one per thread to read in parallel.</p>
 </div>
 <div class="section level3">
-<h3 id="read-into-your-own-buffer">Read into your own buffer<a class="anchor" aria-label="anchor" href="#read-into-your-own-buffer"></a>
+<h3 id="write-arrays-whose-length-is-not-known-in-advance">Write arrays whose length is not known in advance<a class="anchor" aria-label="anchor" href="#write-arrays-whose-length-is-not-known-in-advance"></a>
 </h3>
-<p><code>ArrayHandle</code> is what the C interface reads with, with the
-same conversions and the same chunk cache for small pieces, but in C++
-and with exceptions:</p>
-<div class="sourceCode" id="cb5"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;Rcppz5/buffer.hpp&gt;</span></span>
-<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a></span>
-<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a><span class="co">// [[Rcpp::export]]</span></span>
-<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a><span class="dt">double</span> stream_sum<span class="op">(</span><span class="bu">std::</span>string path<span class="op">,</span> <span class="bu">std::</span>string key<span class="op">,</span> <span class="dt">double</span> piece<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a>    Rcppz5<span class="op">::</span>ArrayHandle a<span class="op">(</span>path<span class="op">,</span> key<span class="op">);</span></span>
-<span id="cb5-6"><a href="#cb5-6" tabindex="-1"></a>    <span class="at">const</span> <span class="dt">uint64_t</span> n <span class="op">=</span> a<span class="op">.</span>shape<span class="op">()[</span><span class="dv">0</span><span class="op">],</span> p <span class="op">=</span> piece<span class="op">;</span></span>
-<span id="cb5-7"><a href="#cb5-7" tabindex="-1"></a>    <span class="bu">std::</span>vector<span class="op">&lt;</span><span class="dt">double</span><span class="op">&gt;</span> buf<span class="op">(</span>p<span class="op">);</span></span>
-<span id="cb5-8"><a href="#cb5-8" tabindex="-1"></a>    <span class="dt">double</span> sum <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
-<span id="cb5-9"><a href="#cb5-9" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">uint64_t</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> n<span class="op">;</span> i <span class="op">+=</span> p<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb5-10"><a href="#cb5-10" tabindex="-1"></a>        <span class="at">const</span> <span class="dt">uint64_t</span> k <span class="op">=</span> <span class="bu">std::</span>min<span class="op">(</span>p<span class="op">,</span> n <span class="op">-</span> i<span class="op">);</span></span>
-<span id="cb5-11"><a href="#cb5-11" tabindex="-1"></a>        a<span class="op">.</span>read<span class="op">(</span>Rcppz5<span class="op">::</span>Shape<span class="op">{</span>i<span class="op">},</span> Rcppz5<span class="op">::</span>Shape<span class="op">{</span>k<span class="op">},</span> RCPPZ5_FLOAT64<span class="op">,</span> buf<span class="op">.</span>data<span class="op">());</span></span>
-<span id="cb5-12"><a href="#cb5-12" tabindex="-1"></a>        <span class="cf">for</span> <span class="op">(</span><span class="dt">uint64_t</span> j <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> j <span class="op">&lt;</span> k<span class="op">;</span> <span class="op">++</span>j<span class="op">)</span> sum <span class="op">+=</span> buf<span class="op">[</span>j<span class="op">];</span></span>
-<span id="cb5-13"><a href="#cb5-13" tabindex="-1"></a>    <span class="op">}</span></span>
-<span id="cb5-14"><a href="#cb5-14" tabindex="-1"></a>    <span class="cf">return</span> sum<span class="op">;</span></span>
-<span id="cb5-15"><a href="#cb5-15" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
-</div>
-<div class="section level3">
-<h3 id="write">Write<a class="anchor" aria-label="anchor" href="#write"></a>
-</h3>
-<div class="sourceCode" id="cb6"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;Rcppz5/write.hpp&gt;</span></span>
-<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a></span>
-<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a><span class="co">// [[Rcpp::export]]</span></span>
-<span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a><span class="dt">void</span> write_example<span class="op">(</span><span class="bu">std::</span>string path<span class="op">,</span> Rcpp<span class="op">::</span>List attributes<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb6-5"><a href="#cb6-5" tabindex="-1"></a>    Rcppz5<span class="op">::</span>WriteOptions opt<span class="op">;</span>          <span class="co">// zarr v2 with zlib by default</span></span>
-<span id="cb6-6"><a href="#cb6-6" tabindex="-1"></a>    opt<span class="op">.</span>zarr_format <span class="op">=</span> <span class="dv">3</span><span class="op">;</span></span>
-<span id="cb6-7"><a href="#cb6-7" tabindex="-1"></a>    opt<span class="op">.</span>codec <span class="op">=</span> <span class="st">"zstd"</span><span class="op">;</span></span>
-<span id="cb6-8"><a href="#cb6-8" tabindex="-1"></a></span>
-<span id="cb6-9"><a href="#cb6-9" tabindex="-1"></a>    <span class="co">// an array of known shape, written by region: rows 2-3 of a 4 x 5 array</span></span>
-<span id="cb6-10"><a href="#cb6-10" tabindex="-1"></a>    <span class="kw">auto</span> ds <span class="op">=</span> Rcppz5<span class="op">::</span>create_dataset<span class="op">(</span>path<span class="op">,</span> <span class="st">"m"</span><span class="op">,</span> <span class="st">"float32"</span><span class="op">,</span> <span class="op">{</span><span class="dv">4</span><span class="op">,</span> <span class="dv">5</span><span class="op">},</span> <span class="op">{</span><span class="dv">2</span><span class="op">,</span> <span class="dv">5</span><span class="op">},</span> opt<span class="op">);</span></span>
-<span id="cb6-11"><a href="#cb6-11" tabindex="-1"></a>    <span class="bu">std::</span>vector<span class="op">&lt;</span><span class="dt">double</span><span class="op">&gt;</span> block<span class="op">(</span><span class="dv">10</span><span class="op">,</span> <span class="fl">1.5</span><span class="op">);</span>                       <span class="co">// 2 x 5, row-major</span></span>
-<span id="cb6-12"><a href="#cb6-12" tabindex="-1"></a>    Rcppz5<span class="op">::</span>write_region<span class="op">(*</span>ds<span class="op">,</span> <span class="op">{</span><span class="dv">2</span><span class="op">,</span> <span class="dv">0</span><span class="op">},</span> <span class="op">{</span><span class="dv">2</span><span class="op">,</span> <span class="dv">5</span><span class="op">},</span> <span class="op">{</span><span class="dv">5</span><span class="op">,</span> <span class="dv">1</span><span class="op">},</span> RCPPZ5_FLOAT64<span class="op">,</span> block<span class="op">.</span>data<span class="op">());</span></span>
-<span id="cb6-13"><a href="#cb6-13" tabindex="-1"></a></span>
-<span id="cb6-14"><a href="#cb6-14" tabindex="-1"></a>    <span class="co">// a 1D array whose length is not known in advance</span></span>
-<span id="cb6-15"><a href="#cb6-15" tabindex="-1"></a>    <span class="kw">auto</span> w <span class="op">=</span> Rcppz5<span class="op">::</span>create_append_writer<span class="op">(</span>path<span class="op">,</span> <span class="st">"v"</span><span class="op">,</span> RCPPZ5_INT32<span class="op">,</span> <span class="dv">0</span><span class="op">,</span> opt<span class="op">);</span></span>
-<span id="cb6-16"><a href="#cb6-16" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> piece <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> piece <span class="op">&lt;</span> <span class="dv">3</span><span class="op">;</span> <span class="op">++</span>piece<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb6-17"><a href="#cb6-17" tabindex="-1"></a>        <span class="bu">std::</span>vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;</span> values<span class="op">(</span><span class="dv">1000</span><span class="op">,</span> piece<span class="op">);</span></span>
-<span id="cb6-18"><a href="#cb6-18" tabindex="-1"></a>        w<span class="op">-&gt;</span>append<span class="op">(</span>RCPPZ5_INT32<span class="op">,</span> values<span class="op">.</span>data<span class="op">(),</span> values<span class="op">.</span>size<span class="op">());</span></span>
-<span id="cb6-19"><a href="#cb6-19" tabindex="-1"></a>    <span class="op">}</span></span>
-<span id="cb6-20"><a href="#cb6-20" tabindex="-1"></a>    w<span class="op">-&gt;</span>finalize<span class="op">();</span></span>
-<span id="cb6-21"><a href="#cb6-21" tabindex="-1"></a></span>
-<span id="cb6-22"><a href="#cb6-22" tabindex="-1"></a>    Rcppz5<span class="op">::</span>write_strings<span class="op">(</span>path<span class="op">,</span> <span class="st">"names"</span><span class="op">,</span> <span class="op">{</span><span class="st">"a"</span><span class="op">,</span> <span class="st">"b"</span><span class="op">,</span> <span class="st">"c"</span><span class="op">},</span> <span class="dv">0</span><span class="op">,</span> opt<span class="op">);</span></span>
-<span id="cb6-23"><a href="#cb6-23" tabindex="-1"></a>    Rcppz5<span class="op">::</span>write_attributes<span class="op">(</span>path<span class="op">,</span> <span class="st">"m"</span><span class="op">,</span> Rcppz5<span class="op">::</span>r_to_json<span class="op">(</span>attributes<span class="op">));</span></span>
-<span id="cb6-24"><a href="#cb6-24" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
-<p>Values are converted to the stored type with checks, as
-<code><a href="../reference/z5_write.html">z5_write()</a></code> does: integer to integer must fit, float to
-integer only for whole numbers, and nothing is truncated or wrapped.
-<code>WriteOptions</code> also sets the codec level, the blosc
-compressor and shuffle, the fill value and, for zarr v3, the dimension
-names. Until <code>finalize()</code> the array of an append writer has
-shape 0, as in the C interface.</p>
+<p>The writer of the C interface takes the values in pieces of any
+length, as they are produced, and cuts them into chunks:</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a>Rcppz5_writer <span class="op">*</span>w <span class="op">=</span> api<span class="op">-&gt;</span>create_writer<span class="op">(</span><span class="st">"out.zarr"</span><span class="op">,</span> <span class="st">"X/data"</span><span class="op">,</span> RCPPZ5_FLOAT32<span class="op">,</span></span>
+<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a>                                      <span class="dv">262144</span><span class="op">,</span> <span class="op">&amp;</span>opt<span class="op">,</span> err<span class="op">,</span> <span class="kw">sizeof</span> err<span class="op">);</span>   <span class="co">// chunk of 2^18 elements</span></span>
+<span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span><span class="at">const</span> <span class="bu">std::</span>vector<span class="op">&lt;</span><span class="dt">double</span><span class="op">&gt;</span> <span class="op">&amp;</span>piece <span class="op">:</span> pieces<span class="op">)</span>     <span class="co">// whatever is produced, any length</span></span>
+<span id="cb8-4"><a href="#cb8-4" tabindex="-1"></a>    api<span class="op">-&gt;</span>append<span class="op">(</span>w<span class="op">,</span> RCPPZ5_FLOAT64<span class="op">,</span> piece<span class="op">.</span>data<span class="op">(),</span> piece<span class="op">.</span>size<span class="op">(),</span> err<span class="op">,</span> <span class="kw">sizeof</span> err<span class="op">);</span></span>
+<span id="cb8-5"><a href="#cb8-5" tabindex="-1"></a>api<span class="op">-&gt;</span>finalize<span class="op">(</span>w<span class="op">,</span> err<span class="op">,</span> <span class="kw">sizeof</span> err<span class="op">);</span>                  <span class="co">// writes the last chunk and the shape</span></span>
+<span id="cb8-6"><a href="#cb8-6" tabindex="-1"></a>api<span class="op">-&gt;</span>close_writer<span class="op">(</span>w<span class="op">);</span></span></code></pre></div>
+<p>Until <code>finalize()</code> the array on disk has shape 0, so a
+write that is stopped half way leaves an empty array, not a short one
+that looks complete; delete it with
+<code>api-&gt;remove_array()</code>.</p>
+<p>A failed <code><a href="https://rdrr.io/r/base/append.html" class="external-link">append()</a></code> leaves the writer usable with the
+pieces before it, and <code>writer_size()</code> says how many elements
+it has taken.</p>
 </div>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

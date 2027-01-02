@@ -1,14 +1,18 @@
-# Using the z5 headers
+# Using z5 (C++) in other R packages
 
-Rcppz5 comes with the headers of
-[z5](https://github.com/constantinpape/z5) and of nlohmann/json, so
-another package can compile z5 itself and use all of its C++ API, which
-z5’s [README](https://github.com/constantinpape/z5#c) documents. This
-vignette shows the setup in an R package and the basics; the snippets
-are parts of one C++ function. The package needs C++20, which z5
-requires, and the codec libraries Rcppz5 was built with;
+Rcppz5 also provides the headers of
+[z5](https://github.com/constantinpape/z5), so other R packages can
+compile z5 themselves and use its original C++ API.
+
+This vignette shows how to set up z5 in an R package and the basics. In
+order to use z5 directly, the package that depends on Rcppz5 needs C++20
+and the codec libraries Rcppz5 was built with. If you need other C++
+versions, see
 [`vignette("c_interface")`](http://bioinformatics.mdc-berlin.de/Rcppz5/articles/c_interface.md)
-needs neither.
+instead.
+
+See the [README](https://github.com/constantinpape/z5#c) of z5 for more
+information.
 
 ## Setup
 

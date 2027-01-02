@@ -4,12 +4,12 @@
 <meta charset="UTF-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<title>The C interface • Rcppz5</title>
+<title>Using Rcppz5's C API in other R packages • Rcppz5</title>
 <script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
-<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="The C interface">
+<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Using Rcppz5's C API in other R packages">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -33,9 +33,9 @@
 <li class="active nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><a class="dropdown-item" href="../articles/additional_utilities.html">Additional utilities</a></li>
-    <li><a class="dropdown-item" href="../articles/c_interface.html">The C interface</a></li>
-    <li><a class="dropdown-item" href="../articles/z5_interface.html">Using the z5 headers</a></li>
+<li><a class="dropdown-item" href="../articles/c_interface.html">Using Rcppz5's C API in other R packages</a></li>
+    <li><a class="dropdown-item" href="../articles/z5_interface.html">Using z5 (C++) in other R packages</a></li>
+    <li><a class="dropdown-item" href="../articles/additional_utilities.html">Additional utilities</a></li>
   </ul>
 </li>
       </ul>
@@ -56,7 +56,7 @@
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
 
-      <h1>The C interface</h1>
+      <h1>Using Rcppz5's C API in other R packages</h1>
             
       
 
@@ -65,19 +65,22 @@
 
     
     
-<p><code>&lt;Rcppz5/c_api.h&gt;</code> lets other packages read and
-write zarr arrays from their own C or C++ code with the z5 that is
-compiled into Rcppz5. It is plain C and takes no R objects, so a package
-that includes it needs no C++20, no z5 and no codec libraries. This
-vignette writes and reads a small store, as
-<code><a href="../articles/Rcppz5.html">vignette("Rcppz5")</a></code> does from R. The snippets are parts of
-one C++ function.</p>
-<pre><code><span><span class="co"># DESCRIPTION</span></span>
-<span><span class="va">LinkingTo</span><span class="op">:</span> <span class="va">Rcppz5</span>      <span class="co"># or a copy of the header in your package</span></span>
-<span><span class="va">Suggests</span><span class="op">:</span> <span class="va">Rcppz5</span>       <span class="co"># or Imports</span></span></code></pre>
+<p>Rcppz5 includes a dedicated C API,
+<code>&lt;Rcppz5/c_api.h&gt;</code>, which lets other R packages read
+and write zarr arrays from their own C or C++ code with the z5 that is
+compiled into Rcppz5.</p>
+<p>It is plain C and takes no R objects, so R packages that depend on
+Rcppz5 and use its C API can compile with any C++ version, and do not
+need to compile z5 or the codec libraries.</p>
+<p>This vignette writes and reads a small store similar to how
+<code><a href="../articles/Rcppz5.html">vignette("Rcppz5")</a></code> does from R.</p>
 <div class="section level2">
 <h2 id="load-the-interface">Load the interface<a class="anchor" aria-label="anchor" href="#load-the-interface"></a>
 </h2>
+<p>The R packages that depend on Rcppz5 should be linking to it too:</p>
+<pre><code><span><span class="co"># DESCRIPTION</span></span>
+<span><span class="va">LinkingTo</span><span class="op">:</span> <span class="va">Rcppz5</span>      <span class="co"># or a copy of the header in your package</span></span>
+<span><span class="va">Suggests</span><span class="op">:</span> <span class="va">Rcppz5</span>       <span class="co"># or Imports</span></span></code></pre>
 <p>The functions are looked up at run time, so Rcppz5 has to be loaded
 first, e.g. with <code><a href="http://bioinformatics.mdc-berlin.de/Rcppz5/">requireNamespace("Rcppz5")</a></code> in R.
 <code>Rcppz5_load_api()</code> returns them as a table, or
@@ -181,29 +184,6 @@ v2, and zlib for v2 or gzip for v3.</p>
 <code>remove_array()</code> deletes an array. Reading in small pieces
 and writing arrays whose length is not known in advance are in
 <code><a href="../articles/additional_utilities.html">vignette("additional_utilities")</a></code>.</p>
-</div>
-<div class="section level2">
-<h2 id="call-the-r-functions-from-c">Call the R functions from C++<a class="anchor" aria-label="anchor" href="#call-the-r-functions-from-c"></a>
-</h2>
-<p><code>&lt;Rcppz5.h&gt;</code> gives <code><a href="../reference/z5_read.html">Rcppz5::z5_read()</a></code>,
-<code><a href="../reference/z5_info.html">z5_info()</a></code>, <code><a href="../reference/z5_attributes.html">z5_attributes()</a></code> and
-<code><a href="../reference/z5_codecs.html">z5_codecs()</a></code> in C++. It needs no C++20 or codec libraries
-either:</p>
-<pre><code># DESCRIPTION
-Imports: Rcpp, Rcppz5
-LinkingTo: Rcpp, Rcppz5</code></pre>
-<div class="sourceCode" id="cb9"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;Rcppz5.h&gt;</span></span>
-<span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a></span>
-<span id="cb9-3"><a href="#cb9-3" tabindex="-1"></a><span class="co">// [[Rcpp::export]]</span></span>
-<span id="cb9-4"><a href="#cb9-4" tabindex="-1"></a><span class="dt">double</span> first_channel_mean<span class="op">(</span><span class="bu">std::</span>string store<span class="op">,</span> <span class="bu">std::</span>string key<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb9-5"><a href="#cb9-5" tabindex="-1"></a>    Rcpp<span class="op">::</span>List info <span class="op">=</span> Rcppz5<span class="op">::</span>z5_info<span class="op">(</span>store<span class="op">,</span> key<span class="op">);</span></span>
-<span id="cb9-6"><a href="#cb9-6" tabindex="-1"></a>    Rcpp<span class="op">::</span>NumericVector shape <span class="op">=</span> info<span class="op">[</span><span class="st">"shape"</span><span class="op">];</span></span>
-<span id="cb9-7"><a href="#cb9-7" tabindex="-1"></a>    Rcpp<span class="op">::</span>NumericVector start <span class="op">=</span> <span class="op">{</span><span class="dv">1</span><span class="op">,</span> <span class="dv">1</span><span class="op">,</span> <span class="dv">1</span><span class="op">},</span> count <span class="op">=</span> <span class="op">{</span><span class="dv">1</span><span class="op">,</span> shape<span class="op">[</span><span class="dv">1</span><span class="op">],</span> shape<span class="op">[</span><span class="dv">2</span><span class="op">]};</span></span>
-<span id="cb9-8"><a href="#cb9-8" tabindex="-1"></a>    Rcpp<span class="op">::</span>NumericVector x <span class="op">=</span> Rcppz5<span class="op">::</span>z5_read<span class="op">(</span>store<span class="op">,</span> key<span class="op">,</span> start<span class="op">,</span> count<span class="op">);</span></span>
-<span id="cb9-9"><a href="#cb9-9" tabindex="-1"></a>    <span class="cf">return</span> Rcpp<span class="op">::</span>mean<span class="op">(</span>x<span class="op">);</span></span>
-<span id="cb9-10"><a href="#cb9-10" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
-<p>The functions take the same arguments as in R, so <code>start</code>
-is 1-based here too. Rcppz5 is loaded on the first call.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>
